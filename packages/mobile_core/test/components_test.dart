@@ -1,0 +1,125 @@
+import 'package:cafeos_mobile_core/mobile_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget host(Widget child, {bool disableAnimations = false, Brightness brightness = Brightness.light, bool urdu = false}) {
+  return MaterialApp(
+    locale: Locale(urdu ? 'ur' : 'en'),
+    theme: brightness == Brightness.light ? CafeTheme.light(urdu: urdu) : CafeTheme.dark(urdu: urdu),
+    // MaterialApp builds its own MediaQuery, so the override must go in `builder`.
+    builder: (ctx, app) => MediaQuery(
+      data: MediaQuery.of(ctx).copyWith(disableAnimations: disableAnimations),
+      child: app!,
+    ),
+    home: Scaffold(body: Center(child: child)),
+  );
+}
+
+void main() {
+  group('CafeButton', () {
+    testWidgets('calls onPressed when tapped', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(host(CafeButton(intent: CafeIntent.save, label: 'Save', onPressed: () => taps++)));
+      await tester.tap(find.text('Save'));
+      expect(taps, 1);
+    });
+
+    testWidgets('is disabled and silent when onPressed is null', (tester) async {
+      await tester.pumpWidget(host(const CafeButton(intent: CafeIntent.save, label: 'Save', onPressed: null)));
+      final ink = tester.widget<InkWell>(find.descendant(of: find.byType(CafeButton), matching: find.byType(InkWell)));
+      expect(ink.onTap, isNull);
+    });
+
+    testWidgets('does not fire while loading', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(host(CafeButton(intent: CafeIntent.save, label: 'Save', loading: true, onPressed: () => taps++)));
+      await tester.tap(find.byType(CafeButton), warnIfMissed: false);
+      expect(taps, 0);
+    });
+
+    testWidgets('is at least 48 dp tall', (tester) async {
+      await tester.pumpWidget(host(CafeButton(intent: CafeIntent.add, label: 'Add', onPressed: () {})));
+      expect(tester.getSize(find.byType(CafeButton)).height, greaterThanOrEqualTo(CafeLayout.touchTarget));
+    });
+
+    testWidgets('uses the fill colour of its intent', (tester) async {
+      await tester.pumpWidget(host(CafeButton(intent: CafeIntent.delete, label: 'Delete', onPressed: () {})));
+      final material = tester.widget<Material>(find.descendant(of: find.byType(CafeButton), matching: find.byType(Material)).first);
+      expect(material.color, CafeIntents.styles[CafeIntent.delete]!.fill);
+    });
+  });
+
+  group('StatCard', () {
+    testWidgets('shows an em dash and a spoken hint when the value is unavailable', (tester) async {
+      await tester.pumpWidget(host(const StatCard(label: 'Staff', value: null, module: CafeModule.staff, icon: Icons.groups_2_outlined, unavailableHint: 'Not available')));
+      expect(find.text('—'), findsOneWidget);
+      expect(find.bySemanticsLabel('Staff: Not available'), findsOneWidget);
+    });
+
+    testWidgets('counts up to the real value', (tester) async {
+      await tester.pumpWidget(host(const StatCard(label: 'Branches', value: 12, module: CafeModule.tables, icon: Icons.store)));
+      await tester.pump(CafeDurations.emphasized + const Duration(milliseconds: 50));
+      expect(find.text('12'), findsOneWidget);
+    });
+
+    testWidgets('jumps straight to the value when animations are disabled', (tester) async {
+      await tester.pumpWidget(host(const StatCard(label: 'Branches', value: 12, module: CafeModule.tables, icon: Icons.store), disableAnimations: true));
+      await tester.pump();
+      expect(find.text('12'), findsOneWidget);
+    });
+  });
+
+  group('StatusBadge', () {
+    testWidgets('shows icon and label in English and Urdu', (tester) async {
+      await tester.pumpWidget(host(const StatusBadge(status: CafeStatus.preparing)));
+      expect(find.text(CafeStatuses.styles[CafeStatus.preparing]!.labelEn), findsOneWidget);
+      expect(find.byType(Icon), findsOneWidget);
+      await tester.pumpWidget(host(const StatusBadge(status: CafeStatus.preparing, urdu: true), urdu: true));
+      expect(find.text(CafeStatuses.styles[CafeStatus.preparing]!.labelUr), findsOneWidget);
+    });
+  });
+
+  group('CafeOtpField', () {
+    testWidgets('fires onCompleted once when 6 digits are entered, ignoring non-digits', (tester) async {
+      final done = <String>[];
+      await tester.pumpWidget(host(CafeOtpField(label: 'Code', onCompleted: done.add)));
+      await tester.enterText(find.byType(TextField), '12a3b456');
+      await tester.pump();
+      expect(done, ['123456']);
+    });
+
+    testWidgets('does not fire for fewer than 6 digits', (tester) async {
+      final done = <String>[];
+      await tester.pumpWidget(host(CafeOtpField(label: 'Code', onCompleted: done.add)));
+      await tester.enterText(find.byType(TextField), '12345');
+      await tester.pump();
+      expect(done, isEmpty);
+    });
+  });
+
+  group('CafeTextField', () {
+    testWidgets('shows the error with an icon and toggles password visibility', (tester) async {
+      final ctl = TextEditingController(text: 'secret');
+      await tester.pumpWidget(host(CafeTextField(label: 'Password', controller: ctl, obscure: true, error: 'Enter your password.')));
+      expect(find.text('Enter your password.'), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.pump();
+      expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isFalse);
+    });
+  });
+
+  group('theme', () {
+    testWidgets('exposes neutrals for both brightnesses and uses Urdu line height', (tester) async {
+      await tester.pumpWidget(host(const SizedBox(), brightness: Brightness.dark));
+      final ctx = tester.element(find.byType(SizedBox));
+      expect(ctx.cafe.isDark, isTrue);
+      expect(ctx.cafe.bg, CafeNeutrals.dark.bg);
+
+      await tester.pumpWidget(host(const SizedBox(), urdu: true));
+      final urduCtx = tester.element(find.byType(SizedBox));
+      expect(Theme.of(urduCtx).textTheme.bodyMedium!.height, CafeType.lineHeightUrdu);
+    });
+  });
+}

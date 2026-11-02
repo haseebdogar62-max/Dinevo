@@ -1,0 +1,193 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @cafeos/database generate
+      - run: pnpm format:check
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm deps:cruise
+      - name: Design tokens are in sync with the generated CSS, Tailwind theme, JSON and Dart files
+        run: pnpm --filter @cafeos/design-tokens generate:check
+      - name: No hand-written colours in Flutter code
+        run: bash infrastructure/scripts/check-no-raw-colors.sh
+      - name: Payment gateway ban (policy check)
+        run: pnpm policy:check
+
+  api-tests:
+    name: API and database tests (PostgreSQL 16 + Redis)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CAFEOS_SUPERUSER_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @cafeos/database generate
+      - run: pnpm build
+      - run: pnpm test
+
+  migration-drift:
+    name: Prisma schema vs SQL migrations drift check
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CAFEOS_SUPERUSER_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations with the project runner and compare with schema.prisma
+        run: pnpm --filter @cafeos/database drift-check
+
+  security:
+    name: Secret scan and dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level high
+
+  e2e:
+    name: Browser tests (real API, real database, production builds)
+    runs-on: ubuntu-latest
+    needs: [quality]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The same local-services path the developers use (infrastructure/scripts/dev-services.sh): PostgreSQL on 5433 and
+      # Redis on 6380, so the packaged system services on the default ports are stopped and not used.
+      - name: Install PostgreSQL 16 and Redis binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 redis-server
+          sudo systemctl stop postgresql redis-server || true
+      - run: pnpm --filter @cafeos/database generate
+      - run: pnpm build
+      - name: Start database, API and the three web apps
+        run: bash infrastructure/scripts/e2e-up.sh
+      - name: Install the browser Playwright needs
+        run: pnpm --filter @cafeos/e2e exec playwright install --with-deps chromium
+      - name: Security and flow tests
+        run: pnpm --filter @cafeos/e2e e2e:desktop
+      - name: Visual matrix (screens x viewports x themes x languages) with accessibility scan
+        run: pnpm --filter @cafeos/e2e e2e:visual
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-1-visual-evidence
+          path: |
+            docs/test-reports/visual/phase-1
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
+
+  flutter:
+    name: Flutter ${{ matrix.app }} (analyze, test, debug APK)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: admin_mobile
+            application_id: com.cafeos.admin
+            label: CafeOS Staff
+          - app: customer_mobile
+            application_id: com.cafeos.customer
+            label: CafeOS
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - name: 'Shared package mobile_core - analyze and test'
+        working-directory: packages/mobile_core
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos
+          flutter test
+      - name: App - analyze and test
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos
+          flutter test
+      - name: App - create Android project and apply release settings
+        run: bash infrastructure/scripts/flutter-android-setup.sh apps/${{ matrix.app }} "${{ matrix.application_id }}" "${{ matrix.label }}"
+      - name: App - build debug APK (compiles everything, including the Android side)
+        working-directory: apps/${{ matrix.app }}
+        run: flutter build apk --debug --dart-define=CAFEOS_API_URL=https://api.invalid/api/v1

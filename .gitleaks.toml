@@ -1,0 +1,16 @@
+title = "CafeOS gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and clearly fake test fixtures only"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)docs/.*\.md$''',
+]
+regexes = [
+  '''CHANGE_ME[A-Z0-9_]*''',
+  '''test-only-[a-z0-9-]+''',
+]

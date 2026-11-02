@@ -1,0 +1,40 @@
+name: cafeos_mobile_core
+description: CafeOS shared Flutter package - design system (generated tokens), real auth client and the shared login/MFA/home screens.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.2
+  flutter_secure_storage: ^10.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # Bundled TTFs (SIL OFL 1.1, licences in assets/fonts/licenses). No runtime font download.
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
+          weight: 800
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoNastaliqUrdu_700Bold.ttf
+          weight: 700

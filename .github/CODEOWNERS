@@ -1,0 +1,5 @@
+# Security-critical areas need an owner review. Replace with real GitHub handles when the repository is created.
+/database/                 @OWNER_HANDLE
+/services/api/src/auth/    @OWNER_HANDLE
+/infrastructure/           @OWNER_HANDLE
+/.github/                  @OWNER_HANDLE

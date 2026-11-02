@@ -1,0 +1,89 @@
+# CafeOS Development Log
+
+Newest entries at the bottom. Only record what actually happened.
+
+## 2026-10-31 — Phase 0: planning, environment inspection, documentation
+
+**Requirements read.** Master prompt (22 sections, 9 phases). Key constraints: multi-tenant with RLS, manual payments only (no gateways/webhooks), mandatory MFA for Super Admin and Owners, phase-by-phase approval.
+
+**Environment inspection (sandbox).**
+- Present: Linux, 2 vCPU, 8 GB RAM, Node 22.23, npm 10.9, pnpm 10.28, Python 3.13, git 2.43, gcc/g++/make, `java`/`javac`/`gradle` commands (versions not captured), PostgreSQL 16.15 server binaries (`/usr/lib/postgresql/16/bin`, not on PATH), Redis 7.0.15, Mermaid CLI 11.16, Docker CLI 29.9 (no daemon).
+- Missing: Flutter, Dart, Android SDK, running Docker daemon.
+- Network: npm and PyPI reachable. GitHub git operations work. `storage.googleapis.com` returns 403, `dl.google.com`, `repo.maven.apache.org`, `pub.dev`, `binaries.prisma.sh`, `cdn.jsdelivr.net` unreachable/blocked. Google Fonts returns 403.
+
+**Spikes executed.**
+1. Local PostgreSQL 16 cluster started and stopped successfully; `pgcrypto` extension creates.
+2. RLS test on a small schema (see DATABASE_SCHEMA.md 2.2): isolation, WITH CHECK, fail-closed, composite FK and transaction-local setting all behaved as designed. First attempt failed because the owner role lacked CREATE on `public` (PG15+ default); fixed in the test script, not a design issue.
+3. `npm i prisma@latest` installed **8.0.0-rc.29** (a release candidate with a different CLI: no `generate` command). The stable line is 7.10.1. Decision: pin 7.x.
+4. Prisma 7.10.1 `prisma generate` initially failed: schema-engine checksum download from `binaries.prisma.sh` returns 403. With `PRISMA_SCHEMA_ENGINE_BINARY=/bin/true` and `PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1`, client generation succeeded (client output generated). `migrate` would need the real engine and was not attempted.
+5. `argon2` 0.45.1 installed (native build) and produced an `$argon2id$` hash.
+
+**Cost research (web, October 2026).** Vercel Pro is listed at $20 per developer seat per month with usage credit; Hobby is for non-commercial use. Hetzner changed cloud prices several times in 2026 and replaced plan names, so figures must be re-checked when ordering. Open-market USD/PKR about 277.5 buy / 280.35 sell (27 Oct 2026).
+
+**Decisions recorded (proposed, pending owner approval).** pnpm + Turborepo; add Redis; Prisma 7 pinned with SQL-in-migrations; S3-compatible private storage; start on a single VPS; verify Flutter in GitHub Actions. See ARCHITECTURE.md ADRs.
+
+**Output.** 11 documentation files and the Phase 0 planning report (Word). No application code.
+
+**Next.** Wait for owner approval, then Phase 1.
+
+## 2026-10-31 (later) — Premium visual design requirements added
+
+**Request.** Owner added mandatory premium UI, colour, animation, responsive and visual-QA requirements for all five apps and asked for docs and the Phase 1 checklist to be updated, with no Phase 1 work until approval.
+
+**Verified (executed).**
+- Contrast of the new 12-colour palette computed with the WCAG formula. White labels fail AA on Violet (4.23), Pink (3.53), Cyan (2.43), Teal (3.74), Green (3.30), Orange (2.80), Yellow (1.92), Red (3.76). Purple (5.33) and Blue (5.17) pass. Decision: deepened fills with white labels, dark labels on Cyan/Orange/Yellow (dark label ratios 7.31 / 6.33 / 9.25). Details in DESIGN_SYSTEM.md 2.1.
+- Neutrals: text secondary `#475569` on `#F8FAFC` is 7.24; `#CBD5E1` on `#111827` is 11.95; muted `#64748B` on `#F8FAFC` is 4.55 (minimum).
+- Playwright Chromium launches in the sandbox, takes a screenshot, and honours emulated reduced-motion, dark scheme and RTL.
+- npm has `@fontsource/*` and `@expo-google-fonts/*` for Plus Jakarta Sans and Noto Nastaliq Urdu. TTF files confirmed in the Noto Nastaliq Urdu package. Plus Jakarta Sans TTF to be confirmed at install.
+
+**Changes.** New `docs/DESIGN_SYSTEM.md`. Updated README (rule 7, docs index, layout, phase row), ARCHITECTURE (design-tokens package, section 12.1, ADR-013, ADR-014, sandbox row), TESTING_GUIDE (visual/a11y/motion tests, section 8), PROJECT_STATUS (scope change). New Word document with the design summary and updated Phase 1 checklist.
+
+**Added colours (need owner OK).** Indigo `#4F46E5` (needed for "Dashboard: Indigo") and Grey `#64748B` (Cancel).
+
+**Not verified.** Flutter visuals, animation smoothness on real devices and printer output cannot be checked from the sandbox.
+
+**Next.** Owner reviews the updated design summary and Phase 1 checklist. Phase 1 starts only after explicit approval.
+
+## 2026-10-31 (later) — Phase 1, milestone 1A: backend, database, security
+
+**Trigger.** Owner sent the Phase 1 specification (taken as approval). Work split into 1A (backend, database, security, tests) and 1B (design system, five application shells), as proposed in the Phase 1 checklist.
+
+**Version decisions (verified, not assumed).** npm "latest" had moved to major versions outside the tested set (NestJS 12, TypeScript 7, ioredis 6, jose 6 ESM-only, Prisma `latest` = 8.0 RC). Pinned a mutually compatible set after checking peer dependencies: NestJS 11.2.8, TypeScript 5.9.3, ESLint 9.39.5, Jest 30 + ts-jest 29, Zod 4.6.7, nestjs-zod 5.5.0, jose 5.10.0, ioredis 5.11.1, Prisma 7.10.1, pg 8.23.1.
+
+**Built.** Monorepo and tooling; database package (roles bootstrap, migration `20261101000000_foundation` with 19 tables, forced RLS, composite FKs, append-only audit, column grants, runner); API modules (config, database planes, auth, audit, users, tenants, branches, memberships/roles, health); 33 paths / 41 operations; three shared packages; CLI (`cli:seed`, `cli:create-super-admin`, `openapi`); CI workflow, Dependabot, CODEOWNERS, PR template, pre-commit hook.
+
+**Bugs found by the tests and fixed.**
+1. Prisma 7 + driver adapter mis-handles `timestamptz` when the DB session time zone is not UTC (database-generated and application-written times disagree by the offset). Caused three failing expiry tests. Fix: UTC on every CafeOS role + startup guard + regression test.
+2. Owner role is also blocked by forced RLS on `audit_logs` (stricter than assumed): test corrected to assert 0 rows affected plus trigger protection.
+3. `tsx` cannot run NestJS (no decorator metadata): CLIs and dev start now run from compiled `dist`.
+4. Test isolation: Redis rate-limit counters survived between runs (fixed IPs). Test IPs are now random per run.
+
+**Results (executed).** 106 tests pass (API 89, packages 17), twice in a row. ESLint, Prettier, TypeScript, dependency-cruiser (94 modules), payment-gateway policy check green. Compiled server started and answered health, generic login error, 401 without token, 33-path OpenAPI. Production start without secrets refuses with a readable list. `create-super-admin` created a PENDING super admin with NO password and a one-time invite link.
+
+**Not verified.** Flutter, Docker, Prisma migrate and drift check, Gitleaks, GitHub Actions, real email.
+
+**Known issue.** Prisma 7.10.1 adapter issues concurrent queries on one transaction connection; `pg` 8.x prints a deprecation warning. Pin `pg` 8.
+
+**Next.** Report 1A to the owner. 1B starts with "Continue 1B".
+
+## 2026-10-31 (evening) — Phase 1, milestone 1B: design system, web apps, Flutter shells
+
+**Trigger.** Owner: "Continue 1B".
+
+**Built.** Design tokens + generator (CSS, Tailwind theme, JSON, Dart); React design system with Storybook (components, 21 animations with reduced-motion strategies); `api-client` with Zod-parsed responses (ADR-018); `web-core` (BFF with HttpOnly cookies, same-origin gateway with allow-list, single-flight refresh, English/Urdu i18n, shared screens; ADR-019); three Next.js 16 apps with premium sign-in, two-step verification, sessions/devices, staff, roles, branches, settings, audit, tenant management and real-data dashboards; new API pieces (`GET /platform/overview`, `permissions` in `/me`, `cli:create-tenant`, response contract test); Playwright package (security, flows, button audit, motion audit, visual matrix); Flutter `mobile_core` + two app shells + Android setup script (ADR-020); CI jobs `e2e` and `flutter`; ESLint rules (no raw hex, `Button` needs `intent`, no empty handlers, jsx-a11y).
+
+**Bugs and defects found by tests, and fixed.**
+1. Dev database had no permission catalogue (the script swallowed the error) -> it now fails loudly and seeds first.
+2. Production cookies use the `__Host-` prefix: tests updated. Browsers normalise `..` paths: tests use encoded slashes.
+3. Stale `next start` servers kept old builds alive (unstyled pages in a first run) -> `e2e-up.sh` stops them first.
+4. axe findings: stat value markup, menu trigger name, touch target size (all fixed earlier); then in the full matrix 212 of 260 captures failed on four root causes: language button name, account menu name, chart focusable layer, scroll region without keyboard reach -> fixed, matrix re-run clean (276 captures, 0 findings).
+5. The visual run reused login sessions created 12 minutes earlier; the last test lost its session when the access token expired -> sessions are created per test.
+6. The workspace `pnpm test` also ran the browser suite (it needs the full stack) -> e2e scripts renamed (`e2e:desktop`, `e2e:visual`), not part of `pnpm test`.
+7. `web-core` had a test script but no tests (caught while writing the testing guide) -> 34 real unit tests written and mutation-checked.
+8. Audit tool false positive (ignored `<label for>`) -> fixed.
+
+**Results (executed).** 273 unit/integration tests passed; 31 browser tests passed; visual matrix 276 captures, 0 findings; lint, typecheck, Prettier, module boundaries, policy check, token drift check green.
+
+**Not verified.** All Flutter code, GitHub Actions, Gitleaks, Prisma migrate drift check, real e-mail, real devices.
+
+**Next.** Owner reviews the 1B report and approves Phase 1 (or asks for changes). Phase 2 does not start before that.

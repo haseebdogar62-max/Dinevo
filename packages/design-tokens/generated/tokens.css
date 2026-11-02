@@ -1,0 +1,582 @@
+/* GENERATED FILE. DO NOT EDIT BY HAND. Source: packages/design-tokens. Run `pnpm --filter @cafeos/design-tokens generate`. */
+
+:root {
+  --cos-purple: #6C4CF1;
+  --cos-violet: #8B5CF6;
+  --cos-pink: #EC4899;
+  --cos-blue: #2563EB;
+  --cos-cyan: #06B6D4;
+  --cos-teal: #0D9488;
+  --cos-green: #16A34A;
+  --cos-orange: #F97316;
+  --cos-yellow: #EAB308;
+  --cos-red: #EF4444;
+  --cos-indigo: #4F46E5;
+  --cos-grey: #64748B;
+  --cos-dark: #111827;
+  --cos-light: #F8FAFC;
+  --cos-intent-save-bg: #12863D;
+  --cos-intent-save-hover: #117B38;
+  --cos-intent-save-active: #0F7133;
+  --cos-intent-save-fg: #FFFFFF;
+  --cos-intent-confirm-bg: #12863D;
+  --cos-intent-confirm-hover: #117B38;
+  --cos-intent-confirm-active: #0F7133;
+  --cos-intent-confirm-fg: #FFFFFF;
+  --cos-intent-add-bg: #2563EB;
+  --cos-intent-add-hover: #225BD8;
+  --cos-intent-add-active: #1F53C5;
+  --cos-intent-add-fg: #FFFFFF;
+  --cos-intent-edit-bg: #F97316;
+  --cos-intent-edit-hover: #F97E29;
+  --cos-intent-edit-active: #FA893B;
+  --cos-intent-edit-fg: #111827;
+  --cos-intent-delete-bg: #E71414;
+  --cos-intent-delete-hover: #D51212;
+  --cos-intent-delete-active: #C21111;
+  --cos-intent-delete-fg: #FFFFFF;
+  --cos-intent-print-bg: #6C4CF1;
+  --cos-intent-print-hover: #6346DE;
+  --cos-intent-print-active: #5B40CA;
+  --cos-intent-print-fg: #FFFFFF;
+  --cos-intent-search-bg: #06B6D4;
+  --cos-intent-search-hover: #1ABCD7;
+  --cos-intent-search-active: #2EC2DB;
+  --cos-intent-search-fg: #111827;
+  --cos-intent-export-bg: #0B8177;
+  --cos-intent-export-hover: #0A776D;
+  --cos-intent-export-active: #096C64;
+  --cos-intent-export-fg: #FFFFFF;
+  --cos-intent-cancel-bg: #64748B;
+  --cos-intent-cancel-hover: #5C6B80;
+  --cos-intent-cancel-active: #546175;
+  --cos-intent-cancel-fg: #FFFFFF;
+  --cos-intent-dashboard-bg: #4F46E5;
+  --cos-intent-dashboard-hover: #4940D3;
+  --cos-intent-dashboard-active: #423BC0;
+  --cos-intent-dashboard-fg: #FFFFFF;
+  --cos-intent-accept-bg: #12863D;
+  --cos-intent-accept-hover: #117B38;
+  --cos-intent-accept-active: #0F7133;
+  --cos-intent-accept-fg: #FFFFFF;
+  --cos-intent-reject-bg: #E71414;
+  --cos-intent-reject-hover: #D51212;
+  --cos-intent-reject-active: #C21111;
+  --cos-intent-reject-fg: #FFFFFF;
+  --cos-intent-warning-bg: #EAB308;
+  --cos-intent-warning-hover: #ECB91C;
+  --cos-intent-warning-active: #EDBF30;
+  --cos-intent-warning-fg: #111827;
+  --cos-grad-brand: linear-gradient(135deg, #6C4CF1, #EC4899);
+  --cos-grad-brand-btn: linear-gradient(135deg, #6C4CF1, #DD1779);
+  --cos-grad-brand-fg: #FFFFFF;
+  --cos-grad-ocean: linear-gradient(135deg, #2563EB, #0D9488);
+  --cos-grad-ocean-btn: linear-gradient(135deg, #2563EB, #0B8177);
+  --cos-grad-ocean-fg: #FFFFFF;
+  --cos-grad-sunset: linear-gradient(135deg, #F97316, #EF4444);
+  --cos-grad-sunset-btn: linear-gradient(135deg, #F97316, #EF4444);
+  --cos-grad-sunset-fg: #111827;
+  --cos-grad-royal: linear-gradient(135deg, #6C4CF1, #2563EB);
+  --cos-grad-royal-btn: linear-gradient(135deg, #6C4CF1, #2563EB);
+  --cos-grad-royal-fg: #FFFFFF;
+  --cos-module-dashboard: #4F46E5;
+  --cos-module-orders: #2563EB;
+  --cos-module-inventory: #0D9488;
+  --cos-module-reports: #6C4CF1;
+  --cos-module-expenses: #F97316;
+  --cos-module-menu: #EC4899;
+  --cos-module-customers: #06B6D4;
+  --cos-module-staff: #8B5CF6;
+  --cos-module-delivery: #16A34A;
+  --cos-module-pos: #EAB308;
+  --cos-module-kitchen: #EF4444;
+  --cos-module-tables: #14B8A6;
+  --cos-module-settings: #64748B;
+  --cos-font-latin: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cos-font-urdu: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, serif;
+  --cos-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --cos-font-body: var(--cos-font-latin);
+  --cos-line-height: 1.5;
+  --cos-text-12: 0.75rem;
+  --cos-text-14: 0.875rem;
+  --cos-text-16: 1rem;
+  --cos-text-18: 1.125rem;
+  --cos-text-20: 1.25rem;
+  --cos-text-24: 1.5rem;
+  --cos-text-30: 1.875rem;
+  --cos-text-36: 2.25rem;
+  --cos-text-48: 3rem;
+  --cos-space-0: 0rem;
+  --cos-space-4: 0.25rem;
+  --cos-space-8: 0.5rem;
+  --cos-space-12: 0.75rem;
+  --cos-space-16: 1rem;
+  --cos-space-20: 1.25rem;
+  --cos-space-24: 1.5rem;
+  --cos-space-32: 2rem;
+  --cos-space-40: 2.5rem;
+  --cos-space-48: 3rem;
+  --cos-space-64: 4rem;
+  --cos-space-80: 5rem;
+  --cos-radius-sm: 8px;
+  --cos-radius-md: 12px;
+  --cos-radius-lg: 16px;
+  --cos-radius-xl: 24px;
+  --cos-radius-full: 9999px;
+  --cos-touch-target: 44px;
+  --cos-dur-instant: 100ms;
+  --cos-dur-fast: 150ms;
+  --cos-dur-base: 220ms;
+  --cos-dur-slow: 300ms;
+  --cos-dur-emphasized: 450ms;
+  --cos-dur-emphasized-long: 800ms;
+  --cos-dur-splash: 1500ms;
+  --cos-dur-reduced: 100ms;
+  --cos-ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --cos-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --cos-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --cos-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root,
+:root[data-theme='light'] {
+  --cos-bg: #F8FAFC;
+  --cos-surface-1: #FFFFFF;
+  --cos-surface-2: #F1F5F9;
+  --cos-overlay: #FFFFFF;
+  --cos-text: #111827;
+  --cos-text-2: #475569;
+  --cos-text-muted: #586579;
+  --cos-border: #E2E8F0;
+  --cos-border-strong: #7C8AA0;
+  --cos-focus: #4F46E5;
+  --cos-scrim: rgba(17, 24, 39, 0.5);
+  --cos-shimmer: rgba(255, 255, 255, 0.7);
+  --cos-glass: rgba(255, 255, 255, 0.16);
+  --cos-shadow-1: 0 1px 3px 0px rgb(17 24 39 / 0.1);
+  --cos-shadow-2: 0 6px 16px -4px rgb(17 24 39 / 0.14);
+  --cos-shadow-3: 0 18px 40px -10px rgb(17 24 39 / 0.22);
+  --cos-status-placed-fg: #235DDD;
+  --cos-status-placed-bg: #E5ECFD;
+  --cos-status-accepted-fg: #4F46E5;
+  --cos-status-accepted-bg: #EAE9FC;
+  --cos-status-preparing-fg: #A94E0F;
+  --cos-status-preparing-bg: #FEEEE3;
+  --cos-status-ready-fg: #107937;
+  --cos-status-ready-bg: #E3F4E9;
+  --cos-status-out-for-delivery-fg: #047488;
+  --cos-status-out-for-delivery-bg: #E1F6FA;
+  --cos-status-completed-fg: #0A756B;
+  --cos-status-completed-bg: #E2F2F1;
+  --cos-status-cancelled-fg: #BD3636;
+  --cos-status-cancelled-bg: #FDE9E9;
+  --cos-status-pending-verification-fg: #886805;
+  --cos-status-pending-verification-bg: #FCF6E1;
+  --cos-status-verified-fg: #107937;
+  --cos-status-verified-bg: #E3F4E9;
+  --cos-module-dashboard-ink: #4F46E5;
+  --cos-module-dashboard-chip: #EAE9FC;
+  --cos-module-orders-ink: #235DDD;
+  --cos-module-orders-chip: #E5ECFD;
+  --cos-module-inventory-ink: #0A756B;
+  --cos-module-inventory-chip: #E2F2F1;
+  --cos-module-reports-ink: #6849E7;
+  --cos-module-reports-chip: #EDEAFD;
+  --cos-module-expenses-ink: #A94E0F;
+  --cos-module-expenses-chip: #FEEEE3;
+  --cos-module-menu-ink: #B33774;
+  --cos-module-menu-chip: #FDE9F3;
+  --cos-module-customers-ink: #047488;
+  --cos-module-customers-chip: #E1F6FA;
+  --cos-module-staff-ink: #754DCF;
+  --cos-module-staff-chip: #F1EBFE;
+  --cos-module-delivery-ink: #107937;
+  --cos-module-delivery-chip: #E3F4E9;
+  --cos-module-pos-ink: #886805;
+  --cos-module-pos-chip: #FCF6E1;
+  --cos-module-kitchen-ink: #BD3636;
+  --cos-module-kitchen-chip: #FDE9E9;
+  --cos-module-tables-ink: #0D766A;
+  --cos-module-tables-chip: #E3F6F4;
+  --cos-module-settings-ink: #5A687D;
+  --cos-module-settings-chip: #ECEEF1;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --cos-bg: #111827;
+  --cos-surface-1: #182033;
+  --cos-surface-2: #1F2A44;
+  --cos-overlay: #273452;
+  --cos-text: #F8FAFC;
+  --cos-text-2: #CBD5E1;
+  --cos-text-muted: #94A3B8;
+  --cos-border: #2F3B57;
+  --cos-border-strong: #7684A0;
+  --cos-focus: #A5B4FC;
+  --cos-scrim: rgba(0, 0, 0, 0.62);
+  --cos-shimmer: rgba(255, 255, 255, 0.08);
+  --cos-glass: rgba(255, 255, 255, 0.08);
+  --cos-shadow-1: 0 1px 2px 0px rgb(0 0 0 / 0.5);
+  --cos-shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.55);
+  --cos-shadow-3: 0 18px 36px -8px rgb(0 0 0 / 0.65);
+  --cos-status-placed-fg: #769DF2;
+  --cos-status-placed-bg: #1B2F5B;
+  --cos-status-accepted-fg: #948EEF;
+  --cos-status-accepted-bg: #24285A;
+  --cos-status-preparing-fg: #FA8737;
+  --cos-status-preparing-bg: #4A322D;
+  --cos-status-ready-fg: #4EB975;
+  --cos-status-ready-bg: #183D38;
+  --cos-status-out-for-delivery-fg: #1ABCD7;
+  --cos-status-out-for-delivery-bg: #144156;
+  --cos-status-completed-fg: #53B3AB;
+  --cos-status-completed-bg: #163A46;
+  --cos-status-cancelled-fg: #F47A7A;
+  --cos-status-cancelled-bg: #472837;
+  --cos-status-pending-verification-fg: #EAB308;
+  --cos-status-pending-verification-bg: #46402A;
+  --cos-status-verified-fg: #4EB975;
+  --cos-status-verified-bg: #183D38;
+  --cos-module-dashboard-ink: #948EEF;
+  --cos-module-dashboard-chip: #24285A;
+  --cos-module-orders-ink: #769DF2;
+  --cos-module-orders-chip: #1B2F5B;
+  --cos-module-inventory-ink: #53B3AB;
+  --cos-module-inventory-chip: #163A46;
+  --cos-module-reports-ink: #A28EF6;
+  --cos-module-reports-chip: #2A2A5D;
+  --cos-module-expenses-ink: #FA8737;
+  --cos-module-expenses-chip: #4A322D;
+  --cos-module-menu-ink: #F178B4;
+  --cos-module-menu-chip: #472949;
+  --cos-module-customers-ink: #1ABCD7;
+  --cos-module-customers-chip: #144156;
+  --cos-module-staff-ink: #AF8FF9;
+  --cos-module-staff-chip: #312D5E;
+  --cos-module-delivery-ink: #4EB975;
+  --cos-module-delivery-chip: #183D38;
+  --cos-module-pos-ink: #EAB308;
+  --cos-module-pos-chip: #46402A;
+  --cos-module-kitchen-ink: #F47A7A;
+  --cos-module-kitchen-chip: #472837;
+  --cos-module-tables-ink: #2CBFAF;
+  --cos-module-tables-chip: #17414C;
+  --cos-module-settings-ink: #96A0B0;
+  --cos-module-settings-chip: #293246;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --cos-bg: #111827;
+    --cos-surface-1: #182033;
+    --cos-surface-2: #1F2A44;
+    --cos-overlay: #273452;
+    --cos-text: #F8FAFC;
+    --cos-text-2: #CBD5E1;
+    --cos-text-muted: #94A3B8;
+    --cos-border: #2F3B57;
+    --cos-border-strong: #7684A0;
+    --cos-focus: #A5B4FC;
+    --cos-scrim: rgba(0, 0, 0, 0.62);
+    --cos-shimmer: rgba(255, 255, 255, 0.08);
+    --cos-glass: rgba(255, 255, 255, 0.08);
+    --cos-shadow-1: 0 1px 2px 0px rgb(0 0 0 / 0.5);
+    --cos-shadow-2: 0 6px 14px -4px rgb(0 0 0 / 0.55);
+    --cos-shadow-3: 0 18px 36px -8px rgb(0 0 0 / 0.65);
+    --cos-status-placed-fg: #769DF2;
+    --cos-status-placed-bg: #1B2F5B;
+    --cos-status-accepted-fg: #948EEF;
+    --cos-status-accepted-bg: #24285A;
+    --cos-status-preparing-fg: #FA8737;
+    --cos-status-preparing-bg: #4A322D;
+    --cos-status-ready-fg: #4EB975;
+    --cos-status-ready-bg: #183D38;
+    --cos-status-out-for-delivery-fg: #1ABCD7;
+    --cos-status-out-for-delivery-bg: #144156;
+    --cos-status-completed-fg: #53B3AB;
+    --cos-status-completed-bg: #163A46;
+    --cos-status-cancelled-fg: #F47A7A;
+    --cos-status-cancelled-bg: #472837;
+    --cos-status-pending-verification-fg: #EAB308;
+    --cos-status-pending-verification-bg: #46402A;
+    --cos-status-verified-fg: #4EB975;
+    --cos-status-verified-bg: #183D38;
+    --cos-module-dashboard-ink: #948EEF;
+    --cos-module-dashboard-chip: #24285A;
+    --cos-module-orders-ink: #769DF2;
+    --cos-module-orders-chip: #1B2F5B;
+    --cos-module-inventory-ink: #53B3AB;
+    --cos-module-inventory-chip: #163A46;
+    --cos-module-reports-ink: #A28EF6;
+    --cos-module-reports-chip: #2A2A5D;
+    --cos-module-expenses-ink: #FA8737;
+    --cos-module-expenses-chip: #4A322D;
+    --cos-module-menu-ink: #F178B4;
+    --cos-module-menu-chip: #472949;
+    --cos-module-customers-ink: #1ABCD7;
+    --cos-module-customers-chip: #144156;
+    --cos-module-staff-ink: #AF8FF9;
+    --cos-module-staff-chip: #312D5E;
+    --cos-module-delivery-ink: #4EB975;
+    --cos-module-delivery-chip: #183D38;
+    --cos-module-pos-ink: #EAB308;
+    --cos-module-pos-chip: #46402A;
+    --cos-module-kitchen-ink: #F47A7A;
+    --cos-module-kitchen-chip: #472837;
+    --cos-module-tables-ink: #2CBFAF;
+    --cos-module-tables-chip: #17414C;
+    --cos-module-settings-ink: #96A0B0;
+    --cos-module-settings-chip: #293246;
+    color-scheme: dark;
+  }
+}
+
+[data-intent='save'] {
+  --intent-bg: var(--cos-intent-save-bg);
+  --intent-hover: var(--cos-intent-save-hover);
+  --intent-active: var(--cos-intent-save-active);
+  --intent-fg: var(--cos-intent-save-fg);
+}
+
+[data-intent='confirm'] {
+  --intent-bg: var(--cos-intent-confirm-bg);
+  --intent-hover: var(--cos-intent-confirm-hover);
+  --intent-active: var(--cos-intent-confirm-active);
+  --intent-fg: var(--cos-intent-confirm-fg);
+}
+
+[data-intent='add'] {
+  --intent-bg: var(--cos-intent-add-bg);
+  --intent-hover: var(--cos-intent-add-hover);
+  --intent-active: var(--cos-intent-add-active);
+  --intent-fg: var(--cos-intent-add-fg);
+}
+
+[data-intent='edit'] {
+  --intent-bg: var(--cos-intent-edit-bg);
+  --intent-hover: var(--cos-intent-edit-hover);
+  --intent-active: var(--cos-intent-edit-active);
+  --intent-fg: var(--cos-intent-edit-fg);
+}
+
+[data-intent='delete'] {
+  --intent-bg: var(--cos-intent-delete-bg);
+  --intent-hover: var(--cos-intent-delete-hover);
+  --intent-active: var(--cos-intent-delete-active);
+  --intent-fg: var(--cos-intent-delete-fg);
+}
+
+[data-intent='print'] {
+  --intent-bg: var(--cos-intent-print-bg);
+  --intent-hover: var(--cos-intent-print-hover);
+  --intent-active: var(--cos-intent-print-active);
+  --intent-fg: var(--cos-intent-print-fg);
+}
+
+[data-intent='search'] {
+  --intent-bg: var(--cos-intent-search-bg);
+  --intent-hover: var(--cos-intent-search-hover);
+  --intent-active: var(--cos-intent-search-active);
+  --intent-fg: var(--cos-intent-search-fg);
+}
+
+[data-intent='export'] {
+  --intent-bg: var(--cos-intent-export-bg);
+  --intent-hover: var(--cos-intent-export-hover);
+  --intent-active: var(--cos-intent-export-active);
+  --intent-fg: var(--cos-intent-export-fg);
+}
+
+[data-intent='cancel'] {
+  --intent-bg: var(--cos-intent-cancel-bg);
+  --intent-hover: var(--cos-intent-cancel-hover);
+  --intent-active: var(--cos-intent-cancel-active);
+  --intent-fg: var(--cos-intent-cancel-fg);
+}
+
+[data-intent='dashboard'] {
+  --intent-bg: var(--cos-intent-dashboard-bg);
+  --intent-hover: var(--cos-intent-dashboard-hover);
+  --intent-active: var(--cos-intent-dashboard-active);
+  --intent-fg: var(--cos-intent-dashboard-fg);
+}
+
+[data-intent='accept'] {
+  --intent-bg: var(--cos-intent-accept-bg);
+  --intent-hover: var(--cos-intent-accept-hover);
+  --intent-active: var(--cos-intent-accept-active);
+  --intent-fg: var(--cos-intent-accept-fg);
+}
+
+[data-intent='reject'] {
+  --intent-bg: var(--cos-intent-reject-bg);
+  --intent-hover: var(--cos-intent-reject-hover);
+  --intent-active: var(--cos-intent-reject-active);
+  --intent-fg: var(--cos-intent-reject-fg);
+}
+
+[data-intent='warning'] {
+  --intent-bg: var(--cos-intent-warning-bg);
+  --intent-hover: var(--cos-intent-warning-hover);
+  --intent-active: var(--cos-intent-warning-active);
+  --intent-fg: var(--cos-intent-warning-fg);
+}
+
+[data-gradient='brand'] {
+  --gradient-bg: var(--cos-grad-brand-btn);
+  --gradient-decor: var(--cos-grad-brand);
+  --gradient-fg: var(--cos-grad-brand-fg);
+}
+
+[data-gradient='ocean'] {
+  --gradient-bg: var(--cos-grad-ocean-btn);
+  --gradient-decor: var(--cos-grad-ocean);
+  --gradient-fg: var(--cos-grad-ocean-fg);
+}
+
+[data-gradient='sunset'] {
+  --gradient-bg: var(--cos-grad-sunset-btn);
+  --gradient-decor: var(--cos-grad-sunset);
+  --gradient-fg: var(--cos-grad-sunset-fg);
+}
+
+[data-gradient='royal'] {
+  --gradient-bg: var(--cos-grad-royal-btn);
+  --gradient-decor: var(--cos-grad-royal);
+  --gradient-fg: var(--cos-grad-royal-fg);
+}
+
+[data-status='placed'] {
+  --status-fg: var(--cos-status-placed-fg);
+  --status-bg: var(--cos-status-placed-bg);
+}
+
+[data-status='accepted'] {
+  --status-fg: var(--cos-status-accepted-fg);
+  --status-bg: var(--cos-status-accepted-bg);
+}
+
+[data-status='preparing'] {
+  --status-fg: var(--cos-status-preparing-fg);
+  --status-bg: var(--cos-status-preparing-bg);
+}
+
+[data-status='ready'] {
+  --status-fg: var(--cos-status-ready-fg);
+  --status-bg: var(--cos-status-ready-bg);
+}
+
+[data-status='outForDelivery'] {
+  --status-fg: var(--cos-status-out-for-delivery-fg);
+  --status-bg: var(--cos-status-out-for-delivery-bg);
+}
+
+[data-status='completed'] {
+  --status-fg: var(--cos-status-completed-fg);
+  --status-bg: var(--cos-status-completed-bg);
+}
+
+[data-status='cancelled'] {
+  --status-fg: var(--cos-status-cancelled-fg);
+  --status-bg: var(--cos-status-cancelled-bg);
+}
+
+[data-status='pendingVerification'] {
+  --status-fg: var(--cos-status-pending-verification-fg);
+  --status-bg: var(--cos-status-pending-verification-bg);
+}
+
+[data-status='verified'] {
+  --status-fg: var(--cos-status-verified-fg);
+  --status-bg: var(--cos-status-verified-bg);
+}
+
+[data-module='dashboard'] {
+  --module-accent: var(--cos-module-dashboard);
+  --module-ink: var(--cos-module-dashboard-ink);
+  --module-chip: var(--cos-module-dashboard-chip);
+}
+
+[data-module='orders'] {
+  --module-accent: var(--cos-module-orders);
+  --module-ink: var(--cos-module-orders-ink);
+  --module-chip: var(--cos-module-orders-chip);
+}
+
+[data-module='inventory'] {
+  --module-accent: var(--cos-module-inventory);
+  --module-ink: var(--cos-module-inventory-ink);
+  --module-chip: var(--cos-module-inventory-chip);
+}
+
+[data-module='reports'] {
+  --module-accent: var(--cos-module-reports);
+  --module-ink: var(--cos-module-reports-ink);
+  --module-chip: var(--cos-module-reports-chip);
+}
+
+[data-module='expenses'] {
+  --module-accent: var(--cos-module-expenses);
+  --module-ink: var(--cos-module-expenses-ink);
+  --module-chip: var(--cos-module-expenses-chip);
+}
+
+[data-module='menu'] {
+  --module-accent: var(--cos-module-menu);
+  --module-ink: var(--cos-module-menu-ink);
+  --module-chip: var(--cos-module-menu-chip);
+}
+
+[data-module='customers'] {
+  --module-accent: var(--cos-module-customers);
+  --module-ink: var(--cos-module-customers-ink);
+  --module-chip: var(--cos-module-customers-chip);
+}
+
+[data-module='staff'] {
+  --module-accent: var(--cos-module-staff);
+  --module-ink: var(--cos-module-staff-ink);
+  --module-chip: var(--cos-module-staff-chip);
+}
+
+[data-module='delivery'] {
+  --module-accent: var(--cos-module-delivery);
+  --module-ink: var(--cos-module-delivery-ink);
+  --module-chip: var(--cos-module-delivery-chip);
+}
+
+[data-module='pos'] {
+  --module-accent: var(--cos-module-pos);
+  --module-ink: var(--cos-module-pos-ink);
+  --module-chip: var(--cos-module-pos-chip);
+}
+
+[data-module='kitchen'] {
+  --module-accent: var(--cos-module-kitchen);
+  --module-ink: var(--cos-module-kitchen-ink);
+  --module-chip: var(--cos-module-kitchen-chip);
+}
+
+[data-module='tables'] {
+  --module-accent: var(--cos-module-tables);
+  --module-ink: var(--cos-module-tables-ink);
+  --module-chip: var(--cos-module-tables-chip);
+}
+
+[data-module='settings'] {
+  --module-accent: var(--cos-module-settings);
+  --module-ink: var(--cos-module-settings-ink);
+  --module-chip: var(--cos-module-settings-chip);
+}
+
+/* Urdu: Nastaliq needs generous line height and its own font. */
+:root:lang(ur),
+[dir='rtl'] {
+  --cos-font-body: var(--cos-font-urdu);
+  --cos-line-height: 1.9;
+}
+
+/* Breakpoints (documentation only; CSS custom properties cannot be used in media queries):
+   mobile < 640px, tablet 640-1023px, desktop >= 1024px */

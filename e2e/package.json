@@ -1,0 +1,22 @@
+{
+  "name": "@cafeos/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser tests against the real API and the real web apps: security flows, visual regression, accessibility and button audit. Not part of `pnpm test`: it needs the full stack running (infrastructure/scripts/e2e-up.sh); run it with `pnpm --filter @cafeos/e2e e2e:desktop`.",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:desktop": "playwright test --project=desktop",
+    "e2e:security": "playwright test tests/security",
+    "e2e:visual": "playwright test --project=visual",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.5",
+    "@types/pg": "8.15.5",
+    "otpauth": "9.5.2",
+    "pg": "8.23.1",
+    "typescript": "5.9.3"
+  }
+}

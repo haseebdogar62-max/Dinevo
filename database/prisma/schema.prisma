@@ -1,0 +1,370 @@
+// CafeOS Prisma schema (Prisma 7). The SQL migrations in prisma/migrations are the source of truth for
+// things Prisma cannot express: CHECK constraints, partial unique indexes, RLS policies, grants, triggers.
+// Keep this file in sync with the migrations (CI runs a drift check).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- identity
+
+model User {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String
+  emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  passwordHash      String?   @map("password_hash")
+  displayName       String    @map("display_name")
+  phone             String?
+  locale            String    @default("en")
+  status            String    @default("ACTIVE")
+  mfaEnabled        Boolean   @default(false) @map("mfa_enabled")
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(6)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(6)
+  passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  platformStaff         PlatformStaff?  @relation("PlatformStaffUser")
+  createdPlatformStaff  PlatformStaff[] @relation("PlatformStaffCreatedBy")
+  memberships           Membership[]    @relation("MembershipUser")
+  invitedMemberships    Membership[]    @relation("MembershipInvitedBy")
+  customerProfiles      CustomerProfile[]
+  sessions              Session[]
+  refreshTokens         RefreshToken[]
+  mfaFactors            MfaFactor[]
+  backupCodes           BackupCode[]
+  passwordResets        PasswordReset[]
+  auditLogs             AuditLog[]
+
+  @@map("users")
+}
+
+model PlatformStaff {
+  userId       String   @id @map("user_id") @db.Uuid
+  platformRole String   @map("platform_role")
+  createdBy    String?  @map("created_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user          User  @relation("PlatformStaffUser", fields: [userId], references: [id])
+  createdByUser User? @relation("PlatformStaffCreatedBy", fields: [createdBy], references: [id])
+
+  @@map("platform_staff")
+}
+
+// ---------------------------------------------------------------- tenancy
+
+model Tenant {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  slug            String
+  status          String    @default("ACTIVE")
+  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz(6)
+  suspendedReason String?   @map("suspended_reason")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  settings         TenantSettings?
+  branches         Branch[]
+  customerProfiles CustomerProfile[]
+  roles            Role[]
+  memberships      Membership[]
+  sessions         Session[]
+  auditLogs        AuditLog[]
+
+  @@map("tenants")
+}
+
+model TenantSettings {
+  tenantId      String   @id @map("tenant_id") @db.Uuid
+  timezone      String   @default("Asia/Karachi")
+  currency      String   @default("PKR")
+  defaultLocale String   @default("en") @map("default_locale")
+  contactEmail  String?  @map("contact_email")
+  contactPhone  String?  @map("contact_phone")
+  address       String?
+  settings      Json     @default("{}") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@map("tenant_settings")
+}
+
+model Branch {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  name      String
+  code      String
+  address   String?
+  phone     String?
+  status    String    @default("ACTIVE")
+  isDefault Boolean   @default(false) @map("is_default")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id])
+  settings          BranchSettings?
+  membershipBranches MembershipBranch[]
+
+  @@unique([tenantId, id])
+  @@map("branches")
+}
+
+model BranchSettings {
+  branchId  String   @id @map("branch_id") @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  timezone  String?
+  settings  Json     @default("{}") @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch Branch @relation(fields: [tenantId, branchId], references: [tenantId, id])
+
+  @@unique([tenantId, branchId])
+  @@map("branch_settings")
+}
+
+model CustomerProfile {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  marketingOptIn Boolean  @default(false) @map("marketing_opt_in")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("customer_profiles")
+}
+
+// ---------------------------------------------------------------- RBAC
+
+model Permission {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String   @unique
+  description String
+  scope       String   @default("TENANT")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  code        String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id])
+  rolePermissions RolePermission[]
+  membershipRoles MembershipRole[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@index([tenantId])
+  @@map("role_permissions")
+}
+
+model Membership {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  status      String    @default("ACTIVE")
+  allBranches Boolean   @default(true) @map("all_branches")
+  invitedBy   String?   @map("invited_by") @db.Uuid
+  joinedAt    DateTime? @map("joined_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  tenant             Tenant             @relation(fields: [tenantId], references: [id])
+  user               User               @relation("MembershipUser", fields: [userId], references: [id])
+  invitedByUser      User?              @relation("MembershipInvitedBy", fields: [invitedBy], references: [id])
+  membershipRoles    MembershipRole[]
+  membershipBranches MembershipBranch[]
+
+  @@unique([tenantId, id])
+  @@map("memberships")
+}
+
+model MembershipRole {
+  membershipId String   @map("membership_id") @db.Uuid
+  roleId       String   @map("role_id") @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id])
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id])
+
+  @@id([membershipId, roleId])
+  @@index([tenantId])
+  @@map("membership_roles")
+}
+
+model MembershipBranch {
+  membershipId String   @map("membership_id") @db.Uuid
+  branchId     String   @map("branch_id") @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id])
+  branch     Branch     @relation(fields: [tenantId, branchId], references: [tenantId, id])
+
+  @@id([membershipId, branchId])
+  @@index([tenantId])
+  @@map("membership_branches")
+}
+
+// ---------------------------------------------------------------- sessions and account security
+
+model Session {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tenantId          String?   @map("tenant_id") @db.Uuid
+  deviceLabel       String?   @map("device_label")
+  userAgent         String?   @map("user_agent")
+  ipAddress         String?   @map("ip_address")
+  deviceHash        String?   @map("device_hash")
+  mfaVerifiedAt     DateTime? @map("mfa_verified_at") @db.Timestamptz(6)
+  reauthenticatedAt DateTime? @map("reauthenticated_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt        DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokedReason     String?   @map("revoked_reason")
+
+  user          User           @relation(fields: [userId], references: [id])
+  tenant        Tenant?        @relation(fields: [tenantId], references: [id])
+  refreshTokens RefreshToken[]
+
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId String    @map("session_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  parentId  String?   @map("parent_id") @db.Uuid
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  session  Session        @relation(fields: [sessionId], references: [id])
+  user     User           @relation(fields: [userId], references: [id])
+  parent   RefreshToken?  @relation("RefreshTokenChain", fields: [parentId], references: [id])
+  children RefreshToken[] @relation("RefreshTokenChain")
+
+  @@index([familyId])
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
+model MfaFactor {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  type             String    @default("TOTP")
+  secretCiphertext String    @map("secret_ciphertext")
+  label            String?
+  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  lastUsedStep     BigInt?   @map("last_used_step")
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("mfa_factors")
+}
+
+model BackupCode {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, codeHash])
+  @@map("backup_codes")
+}
+
+model PasswordReset {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  purpose     String    @default("RESET")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt      DateTime? @map("used_at") @db.Timestamptz(6)
+  requestedIp String?   @map("requested_ip")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+// ---------------------------------------------------------------- audit (append-only)
+
+model AuditLog {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String?  @map("tenant_id") @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actorType   String   @map("actor_type")
+  category    String
+  action      String
+  outcome     String   @default("SUCCESS")
+  targetType  String?  @map("target_type")
+  targetId    String?  @map("target_id")
+  ipAddress   String?  @map("ip_address")
+  userAgent   String?  @map("user_agent")
+  requestId   String?  @map("request_id")
+  metadata    Json     @default("{}") @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant? @relation(fields: [tenantId], references: [id])
+  actorUser User?   @relation(fields: [actorUserId], references: [id])
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}

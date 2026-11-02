@@ -1,0 +1,30 @@
+{
+  "name": "@cafeos/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CafeOS database: Prisma 7 schema, SQL migrations (RLS, roles, grants), migration runner",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "lint": "eslint .",
+    "test": "echo \"database package is exercised by services/api tests\"",
+    "db:setup": "tsx scripts/db-setup.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "drift-check": "tsx scripts/drift-check.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

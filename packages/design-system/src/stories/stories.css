@@ -1,0 +1,72 @@
+/* Layout helpers for the gallery only. Not shipped to apps. */
+.story-canvas {
+  min-block-size: 100vh;
+  padding: 24px;
+  background: var(--cos-bg);
+  color: var(--cos-text);
+}
+.story-section {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 40px;
+}
+.story-section > h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.story-note {
+  color: var(--cos-text-muted);
+  font-size: 0.875rem;
+}
+.story-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.story-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.story-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.story-swatch {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--cos-border);
+  border-radius: 14px;
+  background: var(--cos-surface-1);
+}
+.story-swatch__chip {
+  block-size: 56px;
+  border-radius: 10px;
+}
+.story-swatch code {
+  font-size: 0.8125rem;
+  color: var(--cos-text-2);
+}
+.story-intent {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.story-narrow {
+  max-inline-size: 440px;
+}
+.story-fullscreen {
+  padding: 0;
+}
+.story-motion {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.story-motion th,
+.story-motion td {
+  padding: 8px 12px;
+  text-align: start;
+  border-block-end: 1px solid var(--cos-border);
+}
