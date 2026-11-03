@@ -7,7 +7,7 @@
  * normal machine or in CI recognises them as already applied.
  */
 import { Client } from 'pg';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -54,6 +54,13 @@ export interface SetupOptions {
   superuserUrl: string;
   dbName: string;
   passwords?: Partial<Record<DbRole, string>>;
+  /**
+   * Give every role without an explicit password a random one and put it in the returned URLs.
+   * Needed for throw-away databases (tests, CI drift check) on a server that uses password
+   * authentication, such as the PostgreSQL service container in CI. Not for long-lived databases:
+   * roles are shared by the whole PostgreSQL server, so this replaces their passwords.
+   */
+  ephemeralPasswords?: boolean;
   dropIfExists?: boolean;
 }
 
@@ -63,11 +70,18 @@ export async function setupDatabase(opts: SetupOptions): Promise<DatabaseUrls> {
   const root = findPackageRoot();
   const rolesSql = readFileSync(join(root, 'bootstrap', '01_roles.sql'), 'utf8');
 
+  const passwords: Partial<Record<DbRole, string>> = { ...(opts.passwords ?? {}) };
+  if (opts.ephemeralPasswords) {
+    for (const role of Object.keys(DB_ROLES) as DbRole[]) {
+      passwords[role] ||= randomBytes(18).toString('hex');
+    }
+  }
+
   const admin = new Client({ connectionString: opts.superuserUrl });
   await admin.connect();
   try {
     await admin.query(rolesSql);
-    for (const [role, password] of Object.entries(opts.passwords ?? {})) {
+    for (const [role, password] of Object.entries(passwords)) {
       if (!password) continue;
       const name = DB_ROLES[role as DbRole];
       const { rows } = await admin.query<{ q: string }>(
@@ -106,10 +120,10 @@ export async function setupDatabase(opts: SetupOptions): Promise<DatabaseUrls> {
 
   const urls: DatabaseUrls = {
     superuser: dbSuperUrl.toString(),
-    owner: roleUrl(opts.superuserUrl, DB_ROLES.owner, opts.dbName, opts.passwords?.owner),
-    app: roleUrl(opts.superuserUrl, DB_ROLES.app, opts.dbName, opts.passwords?.app),
-    auth: roleUrl(opts.superuserUrl, DB_ROLES.auth, opts.dbName, opts.passwords?.auth),
-    platform: roleUrl(opts.superuserUrl, DB_ROLES.platform, opts.dbName, opts.passwords?.platform),
+    owner: roleUrl(opts.superuserUrl, DB_ROLES.owner, opts.dbName, passwords.owner),
+    app: roleUrl(opts.superuserUrl, DB_ROLES.app, opts.dbName, passwords.app),
+    auth: roleUrl(opts.superuserUrl, DB_ROLES.auth, opts.dbName, passwords.auth),
+    platform: roleUrl(opts.superuserUrl, DB_ROLES.platform, opts.dbName, passwords.platform),
   };
   await runMigrations(urls.owner);
   return urls;

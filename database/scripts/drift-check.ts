@@ -10,7 +10,12 @@ import { setupDatabase } from '../src/admin';
 async function main(): Promise<void> {
   const superuserUrl = process.env.CAFEOS_SUPERUSER_URL;
   if (!superuserUrl) throw new Error('CAFEOS_SUPERUSER_URL is required');
-  const urls = await setupDatabase({ superuserUrl, dbName: 'cafeos_drift', dropIfExists: true });
+  const urls = await setupDatabase({
+    superuserUrl,
+    dbName: 'cafeos_drift',
+    dropIfExists: true,
+    ephemeralPasswords: true, // the CI PostgreSQL uses password authentication
+  });
   try {
     execFileSync(
       'pnpm',

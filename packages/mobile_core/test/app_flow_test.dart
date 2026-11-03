@@ -42,7 +42,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Two-step verification'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).first, '123456');
+    // Let the cross-fade finish: while it runs the old sign-in fields are still in the tree.
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(TextField), findsOneWidget, reason: 'only the hidden one-time-code field is left');
+    await tester.enterText(find.byType(TextField), '123456');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 600));
 

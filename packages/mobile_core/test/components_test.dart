@@ -51,6 +51,8 @@ void main() {
 
   group('StatCard', () {
     testWidgets('shows an em dash and a spoken hint when the value is unavailable', (tester) async {
+      final semantics = tester.ensureSemantics(); // semantic labels exist only while semantics are on
+      addTearDown(semantics.dispose);
       await tester.pumpWidget(host(const StatCard(label: 'Staff', value: null, module: CafeModule.staff, icon: Icons.groups_2_outlined, unavailableHint: 'Not available')));
       expect(find.text('—'), findsOneWidget);
       expect(find.bySemanticsLabel('Staff: Not available'), findsOneWidget);
@@ -118,6 +120,7 @@ void main() {
       expect(ctx.cafe.bg, CafeNeutrals.dark.bg);
 
       await tester.pumpWidget(host(const SizedBox(), urdu: true));
+      await tester.pumpAndSettle(); // MaterialApp animates theme changes; wait for the Urdu theme to be in place
       final urduCtx = tester.element(find.byType(SizedBox));
       expect(Theme.of(urduCtx).textTheme.bodyMedium!.height, CafeType.lineHeightUrdu);
     });

@@ -14,7 +14,13 @@ export default async function globalSetup(): Promise<void> {
       'CAFEOS_SUPERUSER_URL is required to run the API tests (PostgreSQL 16 superuser URL, used only for test setup)',
     );
   }
-  const urls = await setupDatabase({ superuserUrl, dbName: 'cafeos_test', dropIfExists: true });
+  // Random role passwords: works on servers with password authentication (CI) as well as trust-auth dev servers.
+  const urls = await setupDatabase({
+    superuserUrl,
+    dbName: 'cafeos_test',
+    dropIfExists: true,
+    ephemeralPasswords: true,
+  });
   const owner = new Client({ connectionString: urls.owner });
   await owner.connect();
   try {

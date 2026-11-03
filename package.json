@@ -42,6 +42,9 @@
       "argon2",
       "@swc/core",
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "multer": "2.5.0"
+    }
   }
 }
