@@ -32,17 +32,17 @@ model User {
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  platformStaff         PlatformStaff?  @relation("PlatformStaffUser")
-  createdPlatformStaff  PlatformStaff[] @relation("PlatformStaffCreatedBy")
-  memberships           Membership[]    @relation("MembershipUser")
-  invitedMemberships    Membership[]    @relation("MembershipInvitedBy")
-  customerProfiles      CustomerProfile[]
-  sessions              Session[]
-  refreshTokens         RefreshToken[]
-  mfaFactors            MfaFactor[]
-  backupCodes           BackupCode[]
-  passwordResets        PasswordReset[]
-  auditLogs             AuditLog[]
+  platformStaff        PlatformStaff?    @relation("PlatformStaffUser")
+  createdPlatformStaff PlatformStaff[]   @relation("PlatformStaffCreatedBy")
+  memberships          Membership[]      @relation("MembershipUser")
+  invitedMemberships   Membership[]      @relation("MembershipInvitedBy")
+  customerProfiles     CustomerProfile[]
+  sessions             Session[]
+  refreshTokens        RefreshToken[]
+  mfaFactors           MfaFactor[]
+  backupCodes          BackupCode[]
+  passwordResets       PasswordReset[]
+  auditLogs            AuditLog[]
 
   @@map("users")
 }
@@ -53,8 +53,8 @@ model PlatformStaff {
   createdBy    String?  @map("created_by") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user          User  @relation("PlatformStaffUser", fields: [userId], references: [id])
-  createdByUser User? @relation("PlatformStaffCreatedBy", fields: [createdBy], references: [id])
+  user          User  @relation("PlatformStaffUser", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdByUser User? @relation("PlatformStaffCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("platform_staff")
 }
@@ -95,7 +95,7 @@ model TenantSettings {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("tenant_settings")
 }
@@ -113,8 +113,8 @@ model Branch {
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  tenant            Tenant             @relation(fields: [tenantId], references: [id])
-  settings          BranchSettings?
+  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  settings           BranchSettings?
   membershipBranches MembershipBranch[]
 
   @@unique([tenantId, id])
@@ -129,7 +129,7 @@ model BranchSettings {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  branch Branch @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  branch Branch @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([tenantId, branchId])
   @@map("branch_settings")
@@ -144,12 +144,12 @@ model CustomerProfile {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  user   User   @relation(fields: [userId], references: [id])
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([tenantId, id])
   @@unique([tenantId, userId])
-  @@index([userId])
+  @@index([userId], map: "customer_profiles_user_idx")
   @@map("customer_profiles")
 }
 
@@ -177,7 +177,7 @@ model Role {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  tenant          Tenant           @relation(fields: [tenantId], references: [id])
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   rolePermissions RolePermission[]
   membershipRoles MembershipRole[]
 
@@ -192,11 +192,11 @@ model RolePermission {
   tenantId     String   @map("tenant_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id])
-  permission Permission @relation(fields: [permissionId], references: [id])
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([roleId, permissionId])
-  @@index([tenantId])
+  @@index([tenantId], map: "role_permissions_tenant_idx")
   @@map("role_permissions")
 }
 
@@ -212,9 +212,9 @@ model Membership {
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  tenant             Tenant             @relation(fields: [tenantId], references: [id])
-  user               User               @relation("MembershipUser", fields: [userId], references: [id])
-  invitedByUser      User?              @relation("MembershipInvitedBy", fields: [invitedBy], references: [id])
+  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user               User               @relation("MembershipUser", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invitedByUser      User?              @relation("MembershipInvitedBy", fields: [invitedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   membershipRoles    MembershipRole[]
   membershipBranches MembershipBranch[]
 
@@ -228,11 +228,11 @@ model MembershipRole {
   tenantId     String   @map("tenant_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id])
-  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([membershipId, roleId])
-  @@index([tenantId])
+  @@index([tenantId], map: "membership_roles_tenant_idx")
   @@map("membership_roles")
 }
 
@@ -242,11 +242,11 @@ model MembershipBranch {
   tenantId     String   @map("tenant_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id])
-  branch     Branch     @relation(fields: [tenantId, branchId], references: [tenantId, id])
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  branch     Branch     @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([membershipId, branchId])
-  @@index([tenantId])
+  @@index([tenantId], map: "membership_branches_tenant_idx")
   @@map("membership_branches")
 }
 
@@ -268,8 +268,8 @@ model Session {
   revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
   revokedReason     String?   @map("revoked_reason")
 
-  user          User           @relation(fields: [userId], references: [id])
-  tenant        Tenant?        @relation(fields: [tenantId], references: [id])
+  user          User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant        Tenant?        @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   refreshTokens RefreshToken[]
 
   @@map("sessions")
@@ -287,13 +287,13 @@ model RefreshToken {
   usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
 
-  session  Session        @relation(fields: [sessionId], references: [id])
-  user     User           @relation(fields: [userId], references: [id])
-  parent   RefreshToken?  @relation("RefreshTokenChain", fields: [parentId], references: [id])
+  session  Session        @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user     User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  parent   RefreshToken?  @relation("RefreshTokenChain", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children RefreshToken[] @relation("RefreshTokenChain")
 
-  @@index([familyId])
-  @@index([sessionId])
+  @@index([familyId], map: "refresh_tokens_family_idx")
+  @@index([sessionId], map: "refresh_tokens_session_idx")
   @@map("refresh_tokens")
 }
 
@@ -308,7 +308,7 @@ model MfaFactor {
   revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("mfa_factors")
 }
@@ -320,9 +320,9 @@ model BackupCode {
   usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([userId, codeHash])
+  @@unique([userId, codeHash], map: "backup_codes_hash_key")
   @@map("backup_codes")
 }
 
@@ -336,9 +336,9 @@ model PasswordReset {
   requestedIp String?   @map("requested_ip")
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([userId])
+  @@index([userId], map: "password_resets_user_idx")
   @@map("password_resets")
 }
 
@@ -360,11 +360,11 @@ model AuditLog {
   metadata    Json     @default("{}") @db.JsonB
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  tenant    Tenant? @relation(fields: [tenantId], references: [id])
-  actorUser User?   @relation(fields: [actorUserId], references: [id])
+  tenant    Tenant? @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actorUser User?   @relation(fields: [actorUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([tenantId, createdAt(sort: Desc)])
-  @@index([actorUserId, createdAt(sort: Desc)])
-  @@index([action, createdAt(sort: Desc)])
+  @@index([tenantId, createdAt(sort: Desc)], map: "audit_logs_tenant_created_idx")
+  @@index([actorUserId, createdAt(sort: Desc)], map: "audit_logs_actor_created_idx")
+  @@index([action, createdAt(sort: Desc)], map: "audit_logs_action_created_idx")
   @@map("audit_logs")
 }

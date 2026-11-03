@@ -103,45 +103,42 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
     final ink = c.moduleInk(widget.module);
     final v = widget.value;
 
+    // One announcement per tile ("Staff: Not available" / "Branches: 12"): the final number, never the
+    // counting frames. The visual content below is excluded so a screen reader does not read it twice.
+    final spoken = v == null ? '${widget.label}: ${widget.unavailableHint}' : '${widget.label}: $v';
     return CafeCard(
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: c.moduleChip(widget.module), borderRadius: BorderRadius.circular(CafeRadius.md)),
-            child: Icon(widget.icon, color: ink),
-          ),
-          const SizedBox(width: CafeSpace.x16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.label, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary)),
-                const SizedBox(height: CafeSpace.x4),
-                if (v == null)
-                  Semantics(
-                    label: '${widget.label}: ${widget.unavailableHint}',
-                    excludeSemantics: true,
-                    child: Text('—', style: theme.textTheme.headlineSmall),
-                  )
-                else
-                  // Screen readers get the final number at once, not the counting frames.
-                  Semantics(
-                    label: '${widget.label}: $v',
-                    excludeSemantics: true,
-                    child: AnimatedBuilder(
+      semanticLabel: spoken,
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: c.moduleChip(widget.module), borderRadius: BorderRadius.circular(CafeRadius.md)),
+              child: Icon(widget.icon, color: ink),
+            ),
+            const SizedBox(width: CafeSpace.x16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.label, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary)),
+                  const SizedBox(height: CafeSpace.x4),
+                  if (v == null)
+                    Text('\u2014', style: theme.textTheme.headlineSmall)
+                  else
+                    AnimatedBuilder(
                       animation: _ctl,
                       builder: (context, _) {
                         final shown = (v * CafeCurves.decelerate.transform(_ctl.value)).round();
                         return Text('$shown', style: theme.textTheme.headlineSmall?.copyWith(color: ink));
                       },
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
