@@ -61,11 +61,30 @@ Screenshots inspected by eye in this session: admin dashboard (desktop light), a
 | `check-no-raw-colors.sh` | OK (18 Dart files) |
 | Dart token contrast values | recomputed independently in Python from the generated Dart file: lowest button label contrast 4.66:1 (rest, hover, pressed), status colours >= 4.8:1 |
 
-## 5. NOT executed (do not treat as verified)
+## 5. GitHub Actions (executed 2026-11-03, after sections 1 to 4)
 
-- **All Flutter code** (`packages/mobile_core`, `apps/admin_mobile`, `apps/customer_mobile`): never compiled, analysed or run; its 6 test files (53 tests) have not been executed. First real check: the `flutter` CI job or the owner's machine.
-- GitHub Actions workflow (new `e2e` and `flutter` jobs, token-drift and raw-colour steps), Gitleaks, `pnpm audit`.
-- Prisma `migrate` and the CI drift check.
-- Real e-mail delivery (log transport until Phase 6).
-- Smoothness and feel on a real phone; printing; screen reader use by a person; penetration test.
+First real CI run of the project. All 7 jobs green: https://github.com/haseebdogar62-max/cafeos/actions/runs/41679322980
+
+| Job | Result |
+|---|---|
+| Lint, typecheck, policy | success (lint 21/21, typecheck 20/20, token drift, raw-colour check, format, module boundaries, payment-gateway policy) |
+| API and database tests (PostgreSQL 16 + Redis service containers) | success: 104 API tests, workspace 17 of 17 tasks |
+| Prisma schema vs SQL migrations drift check | success |
+| Secret scan and dependency audit | success (Gitleaks clean, `pnpm audit --audit-level high` clean) |
+| Browser tests (real API, real database, production builds) | success: 31 passed (2.8 min) + visual matrix 10 passed (10.8 min), so 0 accessibility violations on GitHub's Ubuntu too |
+| Flutter admin_mobile | success: analyze no issues, 51 tests in `mobile_core`, app tests, Android project created by the setup script, **debug APK built** |
+| Flutter customer_mobile | success: same as above |
+
+### What the first CI runs found (and could not have been found in the sandbox)
+1. **Test databases failed on password-authenticated PostgreSQL** (`SASL: client password must be a string`): `setupDatabase` created roles without passwords, which only works with the local "trust" setup. Reproduced locally with a scram-sha-256 server, fixed with `ephemeralPasswords`, 104 API tests pass on both setups.
+2. **Drift check (Phase 1A item, never runnable before):** `schema.prisma` and the SQL migrations differed in names and referential actions (the SQL uses plain NO ACTION foreign keys and its own index names). Fixed in `schema.prisma`; verified against a freshly migrated database (27 of 27 foreign keys are NO ACTION, all 11 index names exist); the drift check passes.
+3. **`pnpm audit`:** high-severity advisory in `multer` 2.4.0 (via `@nestjs/platform-express`): pinned to 2.5.0.
+4. **Flutter:** analyzer found nothing; 3 of 51 tests were wrong (not the app): semantics need to be switched on in a test, the animated theme change must finish before reading the Urdu line height, and the cross-fade must finish before typing the one-time code. A fourth change made `StatCard` a single announced tile, which is also better for screen readers.
+5. The Android setup script worked on a real Flutter project the first time (manifest and Gradle patches applied, as its own checks verify).
+
+## 6. NOT executed (do not treat as verified)
+
+- **The Android apps on a phone or emulator**: nobody has opened them. CI proves they compile, pass tests and build a debug APK, not that they look and behave right.
+- Release signing and obfuscation (Phase 9), real e-mail delivery (Phase 6), penetration test, load test.
 - A forced step-up (re-enter password) browser test; pixel-baseline comparison between runs.
+- Screen reader use by a person; every one of the 276 screenshots looked at by a person.

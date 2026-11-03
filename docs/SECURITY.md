@@ -85,7 +85,7 @@ Events: login/logout, MFA changes, device changes, permission changes, price cha
 ### Honest limitations of Phase 1A
 1. RLS is an additional layer, not a replacement for authorization and injection prevention (DATABASE_SCHEMA.md 2.7).
 2. Email is a log transport (nothing is sent). Real SMTP/SMS arrive in Phase 6. Reset and invitation tokens are therefore only visible in tests and to the operator.
-3. Gitleaks, dependency audit and the migration drift check are configured in CI but **have not been executed** in the sandbox.
+3. Gitleaks, the dependency audit and the migration drift check run in CI. First real run (2026-11-03): Gitleaks clean; `pnpm audit --audit-level high` found a high advisory in `multer` (pulled in by `@nestjs/platform-express`; file uploads are not used yet) and it was fixed by pinning `multer` 2.5.0; the drift check found naming differences, fixed. All three pass now. Moderate and low advisories remain and are reviewed in Phase 9.
 4. No penetration test has been done. Do not call the system "secure for production" before Phase 9.
 5. Access tokens are validated against the session table on every request (no cache yet).
 
@@ -118,7 +118,7 @@ Events: login/logout, MFA changes, device changes, permission changes, price cha
 ### Honest limitations of Phase 1B
 1. **Content-Security-Policy still allows inline scripts** (`'unsafe-inline'`), because Next.js 16 needs a per-request nonce for strict CSP and nonce plumbing was left for the hardening phase. The other headers and HttpOnly cookies still apply. Tracked for Phase 9.
 2. **Refresh de-duplication is in memory per Next.js process.** With more than one instance of an app behind a load balancer, two instances could refresh the same token at once and trigger reuse detection (the user is signed out, which is safe but annoying). Use one instance per app, or sticky sessions, until a shared store is added.
-3. **Flutter code has not been compiled or run** (no Flutter SDK in the sandbox). Its tests and the debug-APK build are defined in CI (`flutter` job) and must pass there before this part is trusted.
+3. **The Flutter apps are verified by CI only** (analyze, 51 tests, debug APK build on 2026-11-03). They have not been run on a phone, so the secure-storage behaviour, the manifest settings (no backup, no cleartext) and the sign-in flow against a real API are untested on a device.
 4. **Mobile MFA enrolment** is not implemented: Owners and Super Admins must finish authenticator setup on the web portal first.
 5. Real e-mail (verification, invitation, reset) is still a log transport until Phase 6.
 6. The step-up prompt (re-enter password/code) has no dedicated end-to-end test that forces it; the API side is covered by the Phase 1A tests.
@@ -146,7 +146,7 @@ Events: login/logout, MFA changes, device changes, permission changes, price cha
 | R-17 | Loss of master keys (MFA encryption key) | Low | High | Offline key escrow, rotation procedure | 9 |
 | R-18 | Super Admin compromise | Low | Critical | Mandatory MFA, IP allow-list option, separate pool, every action audited, alerts | 1, 7 |
 | R-19 | Supply-chain compromise (npm/pub packages) | Medium | High | Lockfiles, `pnpm audit`, Dependabot, minimal dependencies, review of postinstall scripts | 1+ |
-| R-20 | Unverified mobile code (cannot be built in the dev sandbox) | High | Medium | CI build/analyze/test on every push; no mobile phase closes without CI evidence | 2+ |
+| R-20 | Mobile code not yet seen on a device (CI compiles and tests it) | High | Medium | CI build/analyze/test on every push; no mobile phase closes without CI evidence | 2+ |
 | R-21 | Regulatory/privacy obligations for customer personal data | Medium | Medium | Data minimisation, tenant export/delete tools, legal review before launch | 9 |
 
 ## 4. Incident response (outline)

@@ -79,7 +79,7 @@ bash infrastructure/scripts/flutter-android-setup.sh apps/admin_mobile    com.ca
 bash infrastructure/scripts/flutter-android-setup.sh apps/customer_mobile com.cafeos.customer "CafeOS"
 cd apps/admin_mobile && flutter test && flutter run --dart-define=CAFEOS_API_URL=http://10.0.2.2:4000/api/v1
 ```
-The script creates the `android/` folder, adds the internet permission to the main manifest, turns off backup and cleartext HTTP, and raises the minimum Android version to 6.0 (API 23). Release signing arrives in Phase 9. **Status: written, never run in the sandbox - the first CI run is the first real test.**
+The script creates the `android/` folder, adds the internet permission to the main manifest, turns off backup and cleartext HTTP, and raises the minimum Android version to 6.0 (API 23). Release signing arrives in Phase 9. **Status: the script and the debug-APK build ran in GitHub Actions on 2026-11-03 for both apps (green). Release signing is Phase 9.**
 
 ### 7.2 Running the web apps (Phase 1B state)
 

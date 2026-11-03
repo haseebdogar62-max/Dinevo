@@ -1,6 +1,6 @@
 # CafeOS Design System
 
-Status: **specified 2026-10-31, implemented in Phase 1 milestone 1B (web: built and tested; Flutter: written, not yet compiled - see section 14).**
+Status: **specified 2026-10-31, implemented in Phase 1 milestone 1B (web: built and tested; Flutter: compiled and tested in CI, not yet seen on a phone - see section 14).**
 Applies to **all five applications**: Customer App, Customer Website, Restaurant Admin App, Restaurant Admin Dashboard, Super Admin Dashboard. It is **mandatory in every phase**, not a final-phase polish task.
 Source: owner's "Premium Visual Design and Animation" requirements. Where this file and the original master prompt disagree on colours, **this file wins**. Architecture, security and the no-payment-gateway policy are unchanged.
 
@@ -206,6 +206,6 @@ Evidence for the gate is stored in `docs/test-reports/visual/phase-N/`: screensh
 7. **Inputs.** Label always above the field; errors always with an icon and text; password show/hide; six-box one-time-code input that supports paste and autofill.
 
 **Not yet done in 1B (honest list).**
-- The Flutter gallery screen (every component in every state) is **not** built; Storybook covers the web side. The Flutter components are covered by widget tests that have not been run.
+- The Flutter gallery screen (every component in every state) is **not** built; Storybook covers the web side. The Flutter components are covered by 51 widget and unit tests, which pass in CI (2026-11-03). Nobody has looked at them on a real screen yet.
 - Illustrations: the empty states use icons, not original illustrations.
 - Visual-regression *baselines* (pixel comparison between runs) are not stored; the matrix produces screenshots, overflow, console and accessibility results for each run as evidence.

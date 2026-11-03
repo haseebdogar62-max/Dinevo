@@ -87,3 +87,17 @@ Newest entries at the bottom. Only record what actually happened.
 **Not verified.** All Flutter code, GitHub Actions, Gitleaks, Prisma migrate drift check, real e-mail, real devices.
 
 **Next.** Owner reviews the 1B report and approves Phase 1 (or asks for changes). Phase 2 does not start before that.
+
+## 2026-11-03 — First real CI run: GitHub repo, billing lock, and what CI found
+
+**Repository.** Private repo `haseebdogar62-max/cafeos` created; Claude GitHub App installed on that repository only; code pushed.
+
+**Billing lock.** For two days no workflow could start ("recent account payments have failed"): the GitHub account had a failed payment authorization even though it is on the Free plan with $0 usage. Making the repository public did not help (the lock is account-wide; it was set back to private minutes later), and removing the saved card did not clear it either. A GitHub Support ticket was filed; on 2026-11-03 workflows started again.
+
+**Findings and fixes** (details in docs/test-reports/phase-1b.md section 5): test databases on password-authenticated PostgreSQL, Prisma schema vs migrations drift (names and NO ACTION), `multer` high advisory, 3 wrong Flutter tests.
+
+**Result.** All 7 CI jobs green: https://github.com/haseebdogar62-max/cafeos/actions/runs/41679322980. Flutter analyze: no issues; 51 tests; debug APK builds for both apps; browser tests 31; visual matrix 10 (0 accessibility violations).
+
+**Not verified.** The Android apps on a real device or emulator.
+
+**Next.** Owner approves Phase 1 (or asks for changes); install the debug APK or run an emulator to look at the Android apps.

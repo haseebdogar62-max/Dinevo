@@ -1,6 +1,6 @@
 # CafeOS Testing Guide
 
-Status: **Phase 1A and 1B tests exist and pass (273 unit/integration + 31 browser tests + a 276-capture visual matrix).** Real output summaries: [test-reports/phase-1a.md](test-reports/phase-1a.md), [test-reports/phase-1b.md](test-reports/phase-1b.md). Flutter tests are written but not yet executed. Last updated: 2026-10-31.
+Status: **Phase 1A and 1B tests exist and pass (273 unit/integration + 31 browser tests + a 276-capture visual matrix).** Real output summaries: [test-reports/phase-1a.md](test-reports/phase-1a.md), [test-reports/phase-1b.md](test-reports/phase-1b.md). Flutter tests (51) pass in GitHub Actions. Last updated: 2026-10-31.
 
 ## 0. How to run (Phase 1A)
 
@@ -45,7 +45,7 @@ cd packages/mobile_core && flutter pub get && flutter analyze && flutter test
 - Flutter tests are written but have never been executed (no SDK here).
 - No pixel-by-pixel baseline comparison between runs; the matrix reports defects but does not diff images.
 - No forced step-up (re-enter password) browser test; no load or performance test; no test on a real phone; no screen-reader run by a person (axe finds only a part of accessibility problems).
-- GitHub Actions jobs `e2e` and `flutter` have never run.
+- GitHub Actions: the first run with all jobs green was on 2026-11-03 (see [test-reports/phase-1b.md](test-reports/phase-1b.md) section 6). Flutter is checked by CI only; no run on a phone.
 
 ## 0c. On your own computer (Ubuntu, or Windows with WSL2 + Ubuntu 24.04)
 

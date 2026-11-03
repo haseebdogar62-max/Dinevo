@@ -191,7 +191,7 @@ All five apps follow the premium visual standard in [DESIGN_SYSTEM.md](DESIGN_SY
 | Node 22, pnpm 10, Python 3.13, gcc | Available | API and web development and tests run here |
 | PostgreSQL 16 server, Redis 7 | Binaries present, started manually | Integration and RLS tests run here |
 | Docker daemon | Not running | Dockerfiles are written but built in CI |
-| Flutter / Dart / Android SDK | Not installed. Download hosts blocked | Mobile code cannot be compiled or tested here. CI or owner machine required |
+| Flutter / Dart / Android SDK | Not installed. Download hosts blocked | Mobile code cannot be compiled or tested here; GitHub Actions does it (analyze, test, debug APK) |
 | Prisma engine download | Blocked (403). `prisma generate` works with a documented workaround | `migrate` not run here |
 | Google Fonts, Maven, pub.dev | Blocked | Fonts bundled locally, Gradle/pub run in CI |
 | npm, PyPI, GitHub | Reachable | Normal dependency install |

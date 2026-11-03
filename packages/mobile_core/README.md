@@ -2,7 +2,7 @@
 
 Shared Flutter package for the two Android apps (`apps/admin_mobile`, `apps/customer_mobile`).
 
-**Status: written in Phase 1B, NOT yet compiled or tested.** The development sandbox has no Flutter SDK. The `flutter` job in `.github/workflows/ci.yml` (analyze, test, debug APK) is the first real check. Treat everything here as unverified until that job is green.
+**Status (2026-11-03): verified by CI, not yet by a person on a phone.** On GitHub Actions (run 41679322980): `flutter analyze --fatal-infos` reports no issues, all 51 tests of this package pass, and a debug APK of both apps builds. The first CI run found 3 wrong tests (not wrong app code); they were fixed. What has still not been checked: how it looks and feels on a real Android phone or emulator.
 
 ## What is inside
 
