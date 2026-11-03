@@ -52,10 +52,10 @@ void main() {
   group('StatCard', () {
     testWidgets('shows an em dash and a spoken hint when the value is unavailable', (tester) async {
       final semantics = tester.ensureSemantics(); // semantic labels exist only while semantics are on
-      addTearDown(semantics.dispose);
       await tester.pumpWidget(host(const StatCard(label: 'Staff', value: null, module: CafeModule.staff, icon: Icons.groups_2_outlined, unavailableHint: 'Not available')));
       expect(find.text('—'), findsOneWidget);
       expect(find.bySemanticsLabel('Staff: Not available'), findsOneWidget);
+      semantics.dispose(); // must happen inside the test body: the framework checks it before tear-downs run
     });
 
     testWidgets('counts up to the real value', (tester) async {
