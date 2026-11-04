@@ -16,7 +16,15 @@ import {
   setChallengeCookie,
   setSessionCookies,
 } from './cookies';
-import { forwardedHeaders, fromApiError, json, problem, safeNext, sameOrigin } from './http-util';
+import {
+  forwardedHeaders,
+  fromApiError,
+  json,
+  problem,
+  redirectTo,
+  safeNext,
+  sameOrigin,
+} from './http-util';
 import { refreshOnce } from './refresh';
 import { withAuth } from './with-auth';
 
@@ -169,20 +177,17 @@ export function createAuthRoute(cfg: BffConfig) {
 
         case 'GET refresh': {
           // Used by the page guard: an expired access cookie with a live refresh cookie lands here.
-          const dest = new URL(
-            safeNext(req.nextUrl.searchParams.get('next'), cfg.home),
-            req.nextUrl.origin,
-          );
+          const dest = safeNext(req.nextUrl.searchParams.get('next'), cfg.home);
           const rt = req.cookies.get(n.rt)?.value;
           const fail = () => {
-            const res = NextResponse.redirect(new URL('/login', req.nextUrl.origin), 303);
+            const res = redirectTo('/login');
             clearSessionCookies(cfg, res);
             return res;
           };
           if (!rt) return fail();
           try {
             const r = await refreshOnce(cfg, rt, forwardedHeaders(req));
-            const res = NextResponse.redirect(dest, 303);
+            const res = redirectTo(dest);
             setSessionCookies(cfg, res, r);
             return res;
           } catch {

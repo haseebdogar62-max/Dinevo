@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bffConfig } from './config';
 import { clearSessionCookies, cookieNames, readChallenge, setSessionCookies } from './cookies';
-import { safeNext, sameOrigin, scrubTokens } from './http-util';
+import { redirectTo, safeNext, sameOrigin, scrubTokens } from './http-util';
 import { allowedPath } from './proxy-route';
 import { refreshOnce } from './refresh';
 import { securityHeaders } from './security-headers';
@@ -53,6 +53,18 @@ describe('scrubTokens (nothing credential-like reaches the browser)', () => {
     expect(scrubTokens('text')).toBe('text');
     expect(scrubTokens(null)).toBeNull();
     expect(scrubTokens(3)).toBe(3);
+  });
+});
+
+describe('redirectTo (works behind any proxy)', () => {
+  it('sends a relative Location so the browser keeps the address it used', () => {
+    const res = redirectTo('/login');
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/login');
+  });
+  it('refuses anything that is not a same-site path', () => {
+    for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', 'login', ''])
+      expect(() => redirectTo(bad)).toThrow();
   });
 });
 

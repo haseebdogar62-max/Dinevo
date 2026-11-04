@@ -1,0 +1,16 @@
+{
+  "name": "CafeOS - try the websites",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [3000, 3001, 3002],
+  "portsAttributes": {
+    "3000": { "label": "Customer website", "onAutoForward": "notify" },
+    "3001": { "label": "Restaurant admin", "onAutoForward": "notify" },
+    "3002": { "label": "Super Admin", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash infrastructure/scripts/codespace-demo.sh setup",
+  "postStartCommand": "bash infrastructure/scripts/codespace-demo.sh start"
+}

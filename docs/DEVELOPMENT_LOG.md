@@ -116,3 +116,15 @@ Newest entries at the bottom. Only record what actually happened.
 **Not verified.** The new design on a phone (new APK has to be installed), sign-in against a real API (needs a deployed API), release signing.
 
 **Next.** Owner installs the new APK and checks the welcome screen in English and Urdu, light and dark; then approves Phase 1 or asks for changes. Phase 2 does not start before that.
+
+
+## 2026-11-04 — Hand-testing the websites in a GitHub Codespace
+
+**What happened.** The owner asked to try the three websites himself (CI only drives them with a robot browser). Chosen route: GitHub Codespaces. Added `.devcontainer/devcontainer.json` and `infrastructure/scripts/codespace-demo.sh` (setup / start / links / check / reset). It reuses the stack the browser tests use (real API, real PostgreSQL 16, Redis, production builds) and creates a Super Admin and one demo restaurant owner through the existing operator CLIs. There are no default passwords: the script prints one-time invitation links (rewritten to the Codespaces addresses), and each person sets their own password and enrols their own authenticator app. How-to: docs/CODESPACES_DEMO.md.
+
+**Real bug found while preparing it.** `GET /api/auth/refresh` (used by the page guard when the access cookie has expired) built its redirect from `req.nextUrl.origin`, which is the address the app listens on (`localhost:3001`), not the address the browser used. Behind any reverse proxy, and in a Codespace, the browser would have been sent to `localhost`. The browser tests never saw it because they talk to the app directly. Fixed with `redirectTo()` (relative `Location`, same-site paths only) plus 2 unit tests; checked on a production build with proxy-style headers (`x-forwarded-host`, `x-forwarded-proto`): `Location: /login`.
+
+**Verified here (sandbox, fake Codespaces address).** `codespace-demo.sh setup` ran from a clean folder to the end: build, services, API, three sites up, both invitation links created; through proxy-style headers the owner link set a password (204), sign-in answered "MFA enrolment required", the same link a second time was refused, a write from another origin got 403. Web-core unit tests: 36 pass; typecheck and lint clean.
+
+**Not verified.** It has not been run inside a real Codespace (apt install on Ubuntu 24.04 image, Node feature, port forwarding, the `check` command against the real forwarded address). The first run by the owner is that test.
+

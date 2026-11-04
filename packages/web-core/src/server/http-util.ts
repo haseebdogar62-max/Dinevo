@@ -26,6 +26,20 @@ export function fromApiError(e: ApiError): NextResponse {
   return res;
 }
 
+/**
+ * Redirect with a RELATIVE Location. The app only knows the address it listens on (localhost:3001), not the
+ * address the browser used (a reverse proxy, a Codespaces URL, the real domain), so an absolute URL built from
+ * the request points at the wrong host. The browser resolves a relative Location against the address it asked for.
+ * Only same-site paths are accepted ("/x", never "//x" or a full URL).
+ */
+export function redirectTo(path: string, status: 303 | 307 = 303): NextResponse {
+  if (!/^\/(?![/\\])/.test(path)) throw new Error('redirectTo only takes a same-site path');
+  return new NextResponse(null, {
+    status,
+    headers: { location: path, 'cache-control': 'no-store' },
+  });
+}
+
 export function json(body: unknown, init: { status?: number } = {}): NextResponse {
   return NextResponse.json(body, {
     status: init.status ?? 200,
