@@ -81,6 +81,26 @@ void main() {
     expect(find.text('raw server text'), findsNothing);
   });
 
+  testWidgets('after a failed sign-in the email stays readable and only the password is hidden', (tester) async {
+    final api = FakeApi()..loginErrors.add(ApiException(status: 401, code: ApiCodes.invalidCredentials, message: 'x'));
+    await pumpApp(tester, staffConfig, api);
+    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.enterText(find.byType(TextField).at(0), 'owner@example.test');
+    await tester.enterText(find.byType(TextField).at(1), 'nope');
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Email or password is not correct.'), findsOneWidget);
+
+    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(fields, hasLength(2));
+    expect(fields[0].obscureText, isFalse);
+    expect(fields[0].controller!.text, 'owner@example.test');
+    expect(fields[1].obscureText, isTrue);
+    // Only the password field has a show/hide eye.
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+  });
+
   testWidgets('client-side validation blocks an empty form without calling the server', (tester) async {
     final api = FakeApi();
     await pumpApp(tester, staffConfig, api);

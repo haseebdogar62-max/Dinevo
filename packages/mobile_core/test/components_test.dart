@@ -110,6 +110,35 @@ void main() {
       await tester.pump();
       expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isFalse);
     });
+
+    // Found on a real phone: after a failed sign-in the error banner was inserted above the
+    // form, Flutter handed the password field's State to the email field, and the email
+    // showed as dots with no eye icon. The field must follow its own `obscure` setting.
+    testWidgets('a plain field that takes over a password field\'s position is not left hidden', (tester) async {
+      final email = TextEditingController(text: 'owner@example.test');
+      final password = TextEditingController(text: 'secret');
+      // A ListView matches children by position (like the real sign-in page), which is what
+      // lets a State be handed to a different field when something is inserted above.
+      Widget form({required bool banner}) => host(
+            SizedBox(
+              height: 600,
+              child: ListView(
+                children: [
+                  if (banner) const Text('banner'),
+                  CafeTextField(label: 'Email', controller: email),
+                  CafeTextField(label: 'Password', controller: password, obscure: true),
+                ],
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(form(banner: false));
+      await tester.pumpWidget(form(banner: true));
+
+      final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+      expect(fields[0].obscureText, isFalse, reason: 'email must stay readable');
+      expect(fields[1].obscureText, isTrue, reason: 'password must stay hidden');
+    });
   });
 
   group('theme', () {
