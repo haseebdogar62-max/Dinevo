@@ -128,3 +128,14 @@ Newest entries at the bottom. Only record what actually happened.
 
 **Not verified.** It has not been run inside a real Codespace (apt install on Ubuntu 24.04 image, Node feature, port forwarding, the `check` command against the real forwarded address). The first run by the owner is that test.
 
+
+## 2026-11-04 (later) — Owner's first Codespace run: sign-in and sign-up refused
+
+**What happened.** The owner opened the three websites in a real Codespace from his phone. The pages loaded (customer, restaurant admin, Super Admin), but **Create account** answered "You do not have permission to do that", and sign-in did not work.
+
+**Cause.** That message is the BFF's `forbidden` answer from the same-origin (CSRF) check. Codespaces forwards the https address to the app but the app sees `localhost:<port>` as the host, so Origin and host never matched. My earlier sandbox test had simulated a proxy that passes the public host on, which was an assumption, not something I had checked. So "ran end to end in the sandbox" was true but did not cover the one thing that mattered.
+
+**Fix.** `CAFEOS_TRUSTED_ORIGINS` (exact origins, no wildcards; ADR-024), set by `codespace-demo.sh` for the three forwarded addresses, plus an `update` command (after `git pull`). 3 new unit tests (39 pass); typecheck and lint clean. Reproduced the owner's 403 in the sandbox with Codespaces-style headers (`x-forwarded-host: localhost:3000`), then with the list set: register 202, sign-in 200; a foreign origin and another Codespace's origin still 403.
+
+**Still not verified.** That the real Codespaces proxy sends exactly these headers (the owner's error is consistent with it, not proof), and the rest of the click-through (MFA enrolment, admin screens) in a real Codespace.
+

@@ -27,11 +27,22 @@ browser tests use. There is **no mock data** and **no default password**.
 Open the websites from the **Ports** tab (globe icon) or from the printed https addresses. Do not use the `localhost`
 forwarding of the desktop VS Code app: sign-in checks that the address in the browser matches the site.
 
+## After a fix: update your Codespace
+
+When Claude says a fix was pushed, in the Codespace terminal run:
+
+```
+git pull
+bash infrastructure/scripts/codespace-demo.sh update
+```
+
+It rebuilds (a few minutes) and restarts the three websites. Your demo accounts and passwords stay.
+
 ## If something goes wrong
 
 | Problem                                    | What to do                                                                                                  |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Page does not open after the Codespace slept | `bash infrastructure/scripts/codespace-demo.sh start` (no rebuild, about a minute)                          |
+| Page does not open after the Codespace slept | `bash infrastructure/scripts/codespace-demo.sh start` (no rebuild, about a minute) |
 | Want to know what is running               | `bash infrastructure/scripts/codespace-demo.sh check`                                                       |
 | Lost the authenticator app or the links    | `bash infrastructure/scripts/codespace-demo.sh reset` (wipes the demo data and creates fresh sign-in links) |
 | Setup stopped with FAIL                    | Send the last 30 lines of the terminal; logs are in `~/.cafeos-demo/`                                       |
@@ -47,5 +58,5 @@ forwarding of the desktop VS Code app: sign-in checks that the address in the br
 
 ## Status
 
-Prepared and run end to end in the build sandbox with a simulated Codespaces address. Not yet run in a real Codespace; if
-anything fails there, that is a finding to fix, not something to work around by hand.
+First real run (owner, 2026-11-04): the websites opened, but sign-in and sign-up were refused because Codespaces reports
+`localhost` as the host; fixed with `CAFEOS_TRUSTED_ORIGINS` (ADR-024). The rest of the click-through is still to be confirmed.

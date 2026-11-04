@@ -42,7 +42,8 @@ export function allowedPath(
  */
 export function createApiProxyRoute(cfg: BffConfig) {
   async function handle(req: NextRequest, ctx: Ctx): Promise<NextResponse> {
-    if (!sameOrigin(req)) return problem(403, 'forbidden', 'Cross-site request refused');
+    if (!sameOrigin(req, cfg.trustedOrigins))
+      return problem(403, 'forbidden', 'Cross-site request refused');
     const segments = (await ctx.params).path;
     const rel = allowedPath(cfg, req.method, segments);
     if (!rel) return problem(404, 'not_found', 'Not found');

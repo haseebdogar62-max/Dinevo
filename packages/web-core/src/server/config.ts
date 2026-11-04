@@ -12,6 +12,32 @@ export interface BffConfig {
   access: 'platform-staff' | 'restaurant-member' | 'anyone';
   /** Where to send people after sign-in when no `next` was given. */
   home: string;
+  /**
+   * Extra browser origins (exact, e.g. https://x-3001.app.github.dev) whose writes are accepted. Needed when a proxy in
+   * front of the app does not pass the public host on (GitHub Codespaces sends localhost). Empty in normal setups.
+   */
+  trustedOrigins: readonly string[];
+}
+
+/** CAFEOS_TRUSTED_ORIGINS: comma separated exact origins. No wildcards; a bad value stops the app instead of loosening CSRF. */
+export function parseTrustedOrigins(raw: string | undefined): string[] {
+  const out: string[] = [];
+  for (const part of (raw ?? '').split(',')) {
+    const t = part.trim();
+    if (!t) continue;
+    let u: URL;
+    try {
+      u = new URL(t);
+    } catch {
+      throw new Error(`CAFEOS_TRUSTED_ORIGINS: "${t}" is not a URL`);
+    }
+    if (t.includes('*') || (u.protocol !== 'https:' && u.protocol !== 'http:'))
+      throw new Error(
+        `CAFEOS_TRUSTED_ORIGINS: "${t}" must be an exact http(s) origin, no wildcards`,
+      );
+    out.push(u.origin);
+  }
+  return out;
 }
 
 const API_DEFAULT = 'http://127.0.0.1:4000/api/v1';
@@ -26,6 +52,7 @@ export function bffConfig(app: AppKind, env: NodeJS.ProcessEnv = process.env): B
   ) {
     throw new Error('CAFEOS_API_URL must be a valid URL');
   }
+  const trustedOrigins = parseTrustedOrigins(env.CAFEOS_TRUSTED_ORIGINS);
   const common = ['me', 'auth'] as const;
   switch (app) {
     case 'super':
@@ -36,6 +63,7 @@ export function bffConfig(app: AppKind, env: NodeJS.ProcessEnv = process.env): B
         proxyAllow: [...common, 'platform', 'audit-logs'],
         access: 'platform-staff',
         home: '/',
+        trustedOrigins,
       };
     case 'admin':
       return {
@@ -53,8 +81,17 @@ export function bffConfig(app: AppKind, env: NodeJS.ProcessEnv = process.env): B
         ],
         access: 'restaurant-member',
         home: '/',
+        trustedOrigins,
       };
     case 'customer':
-      return { app, apiBaseUrl, secure, proxyAllow: [...common], access: 'anyone', home: '/' };
+      return {
+        app,
+        apiBaseUrl,
+        secure,
+        proxyAllow: [...common],
+        access: 'anyone',
+        home: '/',
+        trustedOrigins,
+      };
   }
 }

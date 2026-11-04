@@ -51,11 +51,13 @@ export function json(body: unknown, init: { status?: number } = {}): NextRespons
  * CSRF defence in depth (cookies are already SameSite=Strict): state-changing requests must come from
  * our own origin. Browsers always send Origin on cross-origin POST; Sec-Fetch-Site covers the rest.
  */
-export function sameOrigin(req: NextRequest): boolean {
+export function sameOrigin(req: NextRequest, trustedOrigins: readonly string[] = []): boolean {
   if (req.method === 'GET' || req.method === 'HEAD') return true;
   const origin = req.headers.get('origin');
   const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
   if (origin) {
+    // Exact match against the operator's list (CAFEOS_TRUSTED_ORIGINS), for proxies that hide the public host.
+    if (trustedOrigins.includes(origin)) return true;
     try {
       return new URL(origin).host === host;
     } catch {

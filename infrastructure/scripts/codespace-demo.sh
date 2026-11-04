@@ -5,9 +5,10 @@
 # one demo restaurant owner and prints one-time invitation links; each person sets their own password and
 # enrols their own authenticator app (MFA is mandatory for both).
 #
-# Usage: infrastructure/scripts/codespace-demo.sh [setup|start|links|check|reset]
+# Usage: infrastructure/scripts/codespace-demo.sh [setup|start|update|links|check|reset]
 #   setup  (default) install what is missing, build, start everything, create the demo accounts, print the links
 #   start  start everything again after the Codespace was stopped (no rebuild); prints the links
+#   update after `git pull`: reinstall, rebuild, restart the API and the three websites; prints the links
 #   links  print the addresses and the saved first-sign-in links again
 #   check  health of every part, plus a test that sign-in requests survive the Codespaces address
 #   reset  wipe the demo database and make fresh demo accounts (use it if the authenticator app was lost)
@@ -38,6 +39,13 @@ url() {
     echo "http://localhost:$1"
   fi
 }
+
+# GitHub Codespaces forwards each port to its own https address but tells the app the request was for localhost, so the
+# app's "write must come from our own origin" check would refuse every sign-in. List the three addresses explicitly
+# (exact origins, no wildcard). Outside Codespaces nothing is set and the normal check applies.
+if [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]; then
+  export CAFEOS_TRUSTED_ORIGINS="$(url 3000),$(url 3001),$(url 3002)"
+fi
 
 ensure_tools() {
   local missing=()
@@ -162,7 +170,7 @@ check() {
       --data '{"email":"nobody@demo.cafeos.dev","password":"not-a-real-password-1"}' 2>/dev/null || true)"
     case "$body" in
       *'"code":"forbidden"'*)
-        echo "  FAIL  app ne request 'cross-site' kehkar roki. Port 3001 ko browser ke https address se kholein, localhost se nahi."
+        echo "  FAIL  app ne request 'cross-site' kehkar roki. Purana code chal raha hai? Chalayein: git pull && bash infrastructure/scripts/codespace-demo.sh update"
         ok=1
         ;;
       *'"code":"'*) echo "  OK    request app tak pahunchti hai (galat password par jawab aaya, jaisa hona chahiye)" ;;
@@ -170,6 +178,14 @@ check() {
     esac
   fi
   return "$ok"
+}
+
+update() {
+  ensure_tools
+  install_and_build
+  echo "==> Restarting the API and the three websites with the new build"
+  bash "$ROOT/infrastructure/scripts/dev-stack.sh" down
+  bash "$ROOT/infrastructure/scripts/e2e-up.sh"
 }
 
 reset() {
@@ -198,6 +214,11 @@ case "${1:-setup}" in
     check || true
     show_links
     ;;
+  update)
+    update
+    check || true
+    show_links
+    ;;
   links) show_links ;;
   check) check ;;
   reset)
@@ -207,5 +228,5 @@ case "${1:-setup}" in
     check || true
     show_links
     ;;
-  *) echo "usage: $0 setup|start|links|check|reset"; exit 2 ;;
+  *) echo "usage: $0 setup|start|update|links|check|reset"; exit 2 ;;
 esac
