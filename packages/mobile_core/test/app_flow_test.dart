@@ -28,10 +28,12 @@ Future<void> pumpApp(WidgetTester tester, CafeAppConfig config, FakeApi api, {Me
   await tester.pump(const Duration(milliseconds: 1500));
 }
 
-/// Taps "Sign in" on the welcome screen and waits for the page change to finish. The old page stays
-/// in the tree until the frame after the 300 ms cross-fade has ended, hence the extra pump.
+/// Taps "Sign in" on the welcome screen and waits for the page change to finish. The cross-fade
+/// starts on the first frame after the tap, runs 300 ms, and the old page leaves the tree one
+/// frame after that: three pumps.
 Future<void> openLogin(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
+  await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pump();
 }
