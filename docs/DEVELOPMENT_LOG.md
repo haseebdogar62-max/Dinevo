@@ -150,3 +150,7 @@ Newest entries at the bottom. Only record what actually happened.
 
 **Lesson.** A sandbox test that simulates the environment only proves the simulation. The headers should have been measured before the first fix; I assumed them twice.
 
+
+**Checked in the real Codespace (2026-11-04).** With a real browser on the three public addresses, a wrong-password sign-in gives 401 `invalid_credentials` on 3001 and 3002 and on 3000 (customer), and a deliberately weak-password register on 3000 gives 400 `validation_failed` (no account created). None gives 403 `forbidden` any more. Not done: the owner's own click-through on his phone.
+
+**CI note (commit 859f834).** The first CI run had one browser test fail once (`settings changes show up in the dashboard checklist`: the address item was still shown after saving). A re-run of the failed job passed (31/31). The change in this commit does not touch settings, so this looks like an intermittent failure, but the cause was not found. A possible suspect, not proven: the settings form copies server values back into its fields whenever the tenant object changes (`useEffect` in `apps/admin-web/src/app/(app)/settings/page.tsx`), which could overwrite typing if the tenant is re-read at the wrong moment. Watch for it; if it appears again, reproduce before changing anything.
