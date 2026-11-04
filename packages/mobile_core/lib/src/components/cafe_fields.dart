@@ -49,15 +49,6 @@ class _CafeTextFieldState extends State<CafeTextField> {
   late bool _hidden = widget.obscure;
 
   @override
-  void didUpdateWidget(CafeTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Flutter reuses this State when a different field lands in the same list position
-    // (for example when an error banner is inserted above the form). Without this, an
-    // email field could inherit the password field's hidden state and show dots.
-    if (oldWidget.obscure != widget.obscure) _hidden = widget.obscure;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = context.cafe;
     final theme = Theme.of(context);
