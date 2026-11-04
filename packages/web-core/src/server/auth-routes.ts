@@ -95,8 +95,7 @@ export function createAuthRoute(cfg: BffConfig) {
   }
 
   async function handle(req: NextRequest, ctx: Ctx): Promise<NextResponse> {
-    if (!sameOrigin(req, cfg.trustedOrigins))
-      return problem(403, 'forbidden', 'Cross-site request refused');
+    if (!sameOrigin(req)) return problem(403, 'forbidden', 'Cross-site request refused');
     const action = (await ctx.params).action.join('/');
     const n = cookieNames(cfg);
 

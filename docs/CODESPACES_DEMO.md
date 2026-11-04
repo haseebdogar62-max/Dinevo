@@ -58,5 +58,6 @@ It rebuilds (a few minutes) and restarts the three websites. Your demo accounts 
 
 ## Status
 
-First real run (owner, 2026-11-04): the websites opened, but sign-in and sign-up were refused because Codespaces reports
-`localhost` as the host; fixed with `CAFEOS_TRUSTED_ORIGINS` (ADR-024). The rest of the click-through is still to be confirmed.
+First real run (owner, 2026-11-04): the websites opened, but sign-in and sign-up were refused: Codespaces rewrites Host and
+Origin to `localhost`. The first fix (a trusted-origins list) did not work; the headers were then measured in the real Codespace
+and the check now trusts the browser's `Sec-Fetch-Site: same-origin` (ADR-024). The click-through is still to be confirmed by the owner.

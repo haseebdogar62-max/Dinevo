@@ -40,13 +40,6 @@ url() {
   fi
 }
 
-# GitHub Codespaces forwards each port to its own https address but tells the app the request was for localhost, so the
-# app's "write must come from our own origin" check would refuse every sign-in. List the three addresses explicitly
-# (exact origins, no wildcard). Outside Codespaces nothing is set and the normal check applies.
-if [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]; then
-  export CAFEOS_TRUSTED_ORIGINS="$(url 3000),$(url 3001),$(url 3002)"
-fi
-
 ensure_tools() {
   local missing=()
   [ -x /usr/lib/postgresql/16/bin/initdb ] || missing+=(postgresql-16)
@@ -148,8 +141,8 @@ Links dobara dekhne ke liye:  bash infrastructure/scripts/codespace-demo.sh link
 EOF
 }
 
-# Sign-in requests must still be accepted when they arrive through the Codespaces address (the app checks that
-# the Origin of a write matches the host it was reached on).
+# A browser request that arrives through the Codespaces address must be accepted. Codespaces rewrites Host and Origin to
+# localhost, so the app trusts the browser's own Sec-Fetch-Site header; the test sends the same header a browser would.
 check() {
   local ok=0 p
   echo "==> Health"
@@ -166,11 +159,11 @@ check() {
     local base body
     base="$(url 3001)"
     body="$(curl -sS -m 25 -X POST "$base/api/auth/login" -H 'content-type: application/json' \
-      -H "origin: $base" -H "X-Github-Token: ${GITHUB_TOKEN:-}" \
+      -H "origin: $base" -H 'sec-fetch-site: same-origin' -H "X-Github-Token: ${GITHUB_TOKEN:-}" \
       --data '{"email":"nobody@demo.cafeos.dev","password":"not-a-real-password-1"}' 2>/dev/null || true)"
     case "$body" in
       *'"code":"forbidden"'*)
-        echo "  FAIL  app ne request 'cross-site' kehkar roki. Purana code chal raha hai? Chalayein: git pull && bash infrastructure/scripts/codespace-demo.sh update"
+        echo "  FAIL  app ne request 'cross-site' kehkar roki. Naya code chal raha hai? Chalayein: git pull && bash infrastructure/scripts/codespace-demo.sh update"
         ok=1
         ;;
       *'"code":"'*) echo "  OK    request app tak pahunchti hai (galat password par jawab aaya, jaisa hona chahiye)" ;;

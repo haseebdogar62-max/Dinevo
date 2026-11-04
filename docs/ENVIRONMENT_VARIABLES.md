@@ -56,7 +56,6 @@ No payment gateway keys, merchant IDs or webhook secrets exist in any environmen
 |---|---|---|
 | `CAFEOS_API_URL` | **yes in production** | Base URL of the API **including** `/api/v1`, for example `https://api.example.com/api/v1`. Read on the server only (the browser talks to the Next.js app, never to the API). Default for development: `http://127.0.0.1:4000/api/v1`. In production it must be `https://`, or an internal hostname on a private network |
 | `NODE_ENV` | no | `production` turns on `Secure` cookies with the `__Host-` prefix and HSTS |
-| `CAFEOS_TRUSTED_ORIGINS` | no | Comma separated **exact** browser origins (for example `https://x-3001.app.github.dev`) whose sign-in and other writes are accepted even when the proxy in front of the app does not pass the public host on. No wildcards; a bad value stops the app. Leave empty behind a normal reverse proxy that sets `X-Forwarded-Host`. `infrastructure/scripts/codespace-demo.sh` sets it for the three Codespaces addresses |
 | `NEXT_PUBLIC_ADMIN_URL` | no | Public address of the Restaurant Admin app, used for the link on the customer site. Not a secret |
 | `PORT` | no | Set by the start command (`next start -p 3000/3001/3002`) |
 

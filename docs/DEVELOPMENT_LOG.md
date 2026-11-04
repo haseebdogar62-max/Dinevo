@@ -139,3 +139,14 @@ Newest entries at the bottom. Only record what actually happened.
 
 **Still not verified.** That the real Codespaces proxy sends exactly these headers (the owner's error is consistent with it, not proof), and the rest of the click-through (MFA enrolment, admin screens) in a real Codespace.
 
+
+## 2026-11-04 (evening) — The first fix was wrong; measured the real Codespaces headers
+
+**What happened.** After the "trusted origins" fix the owner still got "You do not have permission to do that" (screenshots at 13:31). With his permission I opened his Codespace through his Chrome and checked: the Codespace was on the new commit and the websites had been restarted with the new setting (so the update had been done correctly), yet the Codespace's own `check` reported the sign-in request as refused.
+
+**Measurement.** A small header-echo server in the Codespace (cookies and tokens removed from the output), called from a page on its public address, showed what an app really receives: `Host: localhost:<port>`, `Origin: https://localhost:<port>` (rewritten by the proxy), `X-Forwarded-Host: <public host>`, `X-Forwarded-Proto: https`, `Sec-Fetch-Site: same-origin` (the browser's own value, passed through). So my earlier idea ("the proxy reports localhost as the host") was only half right, and the list of trusted origins could never match an Origin that was rewritten to localhost.
+
+**Fix.** `sameOrigin()` accepts `Sec-Fetch-Site: same-origin` (ADR-024, rewritten); `CAFEOS_TRUSTED_ORIGINS` was removed again. 2 new unit tests with the measured headers (38 pass). The sandbox proxy now rewrites Host and Origin exactly like the real one: the old build fails there with the same 403, the new build accepts register (202); a cross-site request and an Origin mismatch without browser metadata are still refused (403). Real Chrome, phone-sized, through that proxy: 25 of 25 steps pass (invite links, passwords, MFA enrolment, sign-in, sign-out and in, every Owner and Super Admin page, a branch, settings with step-up, customer sign-up and sign-in, cross-app refusals).
+
+**Lesson.** A sandbox test that simulates the environment only proves the simulation. The headers should have been measured before the first fix; I assumed them twice.
+

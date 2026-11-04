@@ -49,15 +49,17 @@ export function json(body: unknown, init: { status?: number } = {}): NextRespons
 
 /**
  * CSRF defence in depth (cookies are already SameSite=Strict): state-changing requests must come from
- * our own origin. Browsers always send Origin on cross-origin POST; Sec-Fetch-Site covers the rest.
+ * our own origin: Sec-Fetch-Site "same-origin", else an Origin that matches the host we were addressed on.
  */
-export function sameOrigin(req: NextRequest, trustedOrigins: readonly string[] = []): boolean {
+export function sameOrigin(req: NextRequest): boolean {
   if (req.method === 'GET' || req.method === 'HEAD') return true;
+  // Fetch Metadata: the BROWSER states whether the request came from the very site it is addressed to, and no web page
+  // can forge it. It survives proxies that rewrite Host and Origin: GitHub Codespaces sends `Origin: https://localhost:<port>`
+  // for a page at https://<name>-<port>.app.github.dev, which the Origin/host comparison below would refuse.
+  if (req.headers.get('sec-fetch-site') === 'same-origin') return true;
   const origin = req.headers.get('origin');
   const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
   if (origin) {
-    // Exact match against the operator's list (CAFEOS_TRUSTED_ORIGINS), for proxies that hide the public host.
-    if (trustedOrigins.includes(origin)) return true;
     try {
       return new URL(origin).host === host;
     } catch {

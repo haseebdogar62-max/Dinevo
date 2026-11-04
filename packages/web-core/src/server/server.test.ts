@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NextRequest, NextResponse } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bffConfig, parseTrustedOrigins } from './config';
+import { bffConfig } from './config';
 import { clearSessionCookies, cookieNames, readChallenge, setSessionCookies } from './cookies';
 import { redirectTo, safeNext, sameOrigin, scrubTokens } from './http-util';
 import { allowedPath } from './proxy-route';
@@ -102,22 +102,24 @@ describe('sameOrigin (CSRF defence in depth)', () => {
       false,
     );
   });
-  it('a proxy that reports localhost (GitHub Codespaces) works only for origins on the trusted list', () => {
-    const viaProxy = {
-      origin: 'https://cs-3001.app.github.dev',
+  it('accepts what the browser itself marks same-origin, even when a proxy rewrote Host and Origin (GitHub Codespaces)', () => {
+    // Headers measured in a real Codespace for a page at https://<name>-3009.app.github.dev.
+    const viaCodespaces = {
       host: 'localhost:3001',
-      'x-forwarded-host': 'localhost:3001',
+      origin: 'https://localhost:3001',
+      'x-forwarded-host': 'cs-3001.app.github.dev',
+      'x-forwarded-proto': 'https',
     };
-    expect(sameOrigin(req('POST', viaProxy))).toBe(false);
-    expect(sameOrigin(req('POST', viaProxy), ['https://cs-3001.app.github.dev'])).toBe(true);
-    expect(
-      sameOrigin(req('POST', { ...viaProxy, origin: 'https://evil.example' }), [
-        'https://cs-3001.app.github.dev',
-      ]),
-    ).toBe(false);
-    expect(
-      sameOrigin(req('POST', { ...viaProxy, origin: 'null' }), ['https://cs-3001.app.github.dev']),
-    ).toBe(false);
+    expect(sameOrigin(req('POST', viaCodespaces))).toBe(false);
+    expect(sameOrigin(req('POST', { ...viaCodespaces, 'sec-fetch-site': 'same-origin' }))).toBe(
+      true,
+    );
+  });
+  it('still refuses cross-site, same-site and unknown writes when the browser says so', () => {
+    const forged = { origin: 'https://evil.example', host: 'admin.example.com' };
+    for (const site of ['cross-site', 'same-site'])
+      expect(sameOrigin(req('POST', { ...forged, 'sec-fetch-site': site }))).toBe(false);
+    expect(sameOrigin(req('POST', forged))).toBe(false);
   });
   it('without Origin it relies on Sec-Fetch-Site', () => {
     expect(sameOrigin(req('POST', { 'sec-fetch-site': 'same-origin' }))).toBe(true);
@@ -375,32 +377,5 @@ describe('refreshOnce (refresh tokens are single-use)', () => {
     const ok = await refreshOnce(cfg, 'token-E', {});
     expect(ok.accessToken).toBe('at-2');
     expect(calls).toBe(2);
-  });
-});
-
-describe('CAFEOS_TRUSTED_ORIGINS', () => {
-  it('is empty by default and reaches the config of every app', () => {
-    expect(dev('admin').trustedOrigins).toEqual([]);
-    const env = {
-      NODE_ENV: 'development',
-      CAFEOS_TRUSTED_ORIGINS: 'https://a.example, https://b.example:8443/',
-    };
-    for (const app of ['admin', 'super', 'customer'] as const)
-      expect(bffConfig(app, env).trustedOrigins).toEqual([
-        'https://a.example',
-        'https://b.example:8443',
-      ]);
-  });
-  it('takes exact http(s) origins only, and a bad value stops the app', () => {
-    expect(parseTrustedOrigins(undefined)).toEqual([]);
-    expect(parseTrustedOrigins(' , ')).toEqual([]);
-    for (const bad of [
-      '*',
-      'https://*.example.com',
-      'not a url',
-      'ftp://x.example',
-      'javascript:alert(1)',
-    ])
-      expect(() => parseTrustedOrigins(bad)).toThrow(/CAFEOS_TRUSTED_ORIGINS/);
   });
 });
