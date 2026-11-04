@@ -101,3 +101,18 @@ Newest entries at the bottom. Only record what actually happened.
 **Not verified.** The Android apps on a real device or emulator.
 
 **Next.** Owner approves Phase 1 (or asks for changes); install the debug APK or run an emulator to look at the Android apps.
+
+
+## 2026-11-04 — First real-phone check and design B for the mobile welcome screen
+
+**What happened.** CI now keeps the two debug APKs as downloadable artifacts. The owner installed the customer APK on a phone and sent screenshots.
+
+**Findings.** (1) After a failed sign-in the email field showed dots: an error banner inserted above the form shifted the list, and Flutter gave the password field's state to the email field. Fixed (the field follows its own setting, the form fields carry keys) with two regression tests; found by the owner, not by CI. (2) There was no Urdu option before sign-in (it only existed in Settings after sign-in), the Sign in button had three different colours across two screens, and the app opened on a plain splash instead of an animated welcome screen.
+
+**Decision.** Three welcome-screen designs were shown on a canvas; the owner chose B ("Steam"). Implemented: animated welcome screen, language switch on the sign-in screens, indigo entry buttons, outlined secondary button, no fixed splash wait (see DESIGN_SYSTEM section 15, ADR-022).
+
+**CI on the way.** Two rounds of test fixes: tests looked for the sign-in button while the old page was still fading out (the cross-fade starts one frame after the tap). Final: analyze no issues, 66 tests, debug APKs built (https://github.com/haseebdogar62-max/cafeos/actions/runs/41781828257).
+
+**Not verified.** The new design on a phone (new APK has to be installed), sign-in against a real API (needs a deployed API), release signing.
+
+**Next.** Owner installs the new APK and checks the welcome screen in English and Urdu, light and dark; then approves Phase 1 or asks for changes. Phase 2 does not start before that.

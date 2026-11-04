@@ -2,7 +2,7 @@
 
 Shared Flutter package for the two Android apps (`apps/admin_mobile`, `apps/customer_mobile`).
 
-**Status (2026-11-03): verified by CI, not yet by a person on a phone.** On GitHub Actions (run 41679322980): `flutter analyze --fatal-infos` reports no issues, all 51 tests of this package pass, and a debug APK of both apps builds. The first CI run found 3 wrong tests (not wrong app code); they were fixed. What has still not been checked: how it looks and feels on a real Android phone or emulator.
+**Status (2026-11-04): verified by CI; first look on a real phone done (owner, earlier build).** On GitHub Actions (run 41781828257): `flutter analyze --fatal-infos` reports no issues, all 66 tests of this package pass, and a debug APK of both apps builds. The phone check found one real bug (email field showing dots after a failed sign-in, fixed) and led to the new welcome screen (design B, see docs/DESIGN_SYSTEM.md section 15). Still not checked: the new design on a phone, sign-in against a real API.
 
 ## What is inside
 

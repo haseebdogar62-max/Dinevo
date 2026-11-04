@@ -209,3 +209,17 @@ Evidence for the gate is stored in `docs/test-reports/visual/phase-N/`: screensh
 - The Flutter gallery screen (every component in every state) is **not** built; Storybook covers the web side. The Flutter components are covered by 51 widget and unit tests, which pass in CI (2026-11-03). Nobody has looked at them on a real screen yet.
 - Illustrations: the empty states use icons, not original illustrations.
 - Visual-regression *baselines* (pixel comparison between runs) are not stored; the matrix produces screenshots, overflow, console and accessibility results for each run as evidence.
+
+
+## 15. Mobile welcome screen, language switch and entry buttons (owner decision, 2026-11-04)
+
+The owner installed the debug APK on a real phone (first real-device check) and asked for three changes: an Urdu option that can be found before signing in, an app that opens on an animated welcome screen, and one colour family for the entry buttons. Three designs were shown on a canvas (A "Aurora" dark glow, B "Steam" light cup with steam, C "Split" colour hero with a sheet); **the owner chose B**.
+
+- **Welcome screen (B).** Language switch at the top; a soft disc with a coffee cup that drops in with a small bounce; three steam wisps; name, tagline and one sentence staggering in; "Sign in" (filled) and "Create account" (outlined, customer app only) pinned to the bottom. The picture shrinks on short screens instead of pushing the buttons off screen. Both themes use token colours only (module "dashboard" accent, its chip and ink colours); no colour is written by hand.
+- **Motion.** Intro about 1.5 s. The steam rises **twice and then stops** (about 8 s in total): endless motion costs battery and is tiring for some readers, so this is a deliberate change from the canvas preview, where it looped. With "Remove animations" on the whole picture appears at once and the steam stays hidden. A widget test proves the animation ends by itself.
+- **Language switch (`CafeLanguageToggle`).** "English | اردو" on the welcome, sign-in, two-step and register screens (before: only in Settings after sign-in, which a person who cannot sign in can never reach). Labels stay in their own script and on the same sides in both languages. Wired through `LanguageScope`, so screens need no extra parameters.
+- **Entry buttons.** Sign in, Verify, Create account and the post-registration Sign in use the indigo `dashboard` intent (before: green for sign in, a different colour for create account, and a gradient on the welcome screen). The second action on the welcome screen is the new outlined `CafeSecondaryButton`, which uses the accent's readable ink so it passes contrast in dark mode too. The rule "colour tells the action" (section 2.2) still holds for everything inside the apps; the entry flow is treated as one action family.
+- **Start-up.** The fixed 1.5 s splash is gone: a signed-out visitor lands on the animated welcome screen as soon as the saved session has been checked. The logo splash still shows while a saved session is being restored from the network.
+- **Not changed.** The three web apps keep their own sign-in screens and button colours; align them if the owner wants the same indigo there.
+
+Verified by CI (https://github.com/haseebdogar62-max/cafeos/actions/runs/41781828257): analyze no issues, 66 tests in `mobile_core` (15 new), debug APKs built. Not verified: how it looks on the phone after this change (the owner has to install the new APK).

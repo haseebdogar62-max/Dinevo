@@ -118,7 +118,7 @@ Events: login/logout, MFA changes, device changes, permission changes, price cha
 ### Honest limitations of Phase 1B
 1. **Content-Security-Policy still allows inline scripts** (`'unsafe-inline'`), because Next.js 16 needs a per-request nonce for strict CSP and nonce plumbing was left for the hardening phase. The other headers and HttpOnly cookies still apply. Tracked for Phase 9.
 2. **Refresh de-duplication is in memory per Next.js process.** With more than one instance of an app behind a load balancer, two instances could refresh the same token at once and trigger reuse detection (the user is signed out, which is safe but annoying). Use one instance per app, or sticky sessions, until a shared store is added.
-3. **The Flutter apps are verified by CI only** (analyze, 51 tests, debug APK build on 2026-11-03). They have not been run on a phone, so the secure-storage behaviour, the manifest settings (no backup, no cleartext) and the sign-in flow against a real API are untested on a device.
+3. **The Flutter apps are verified by CI (analyze, 66 tests, debug APK build on 2026-11-04) and were opened on one real phone by the owner** (welcome and sign-in screens, offline error). Secure-storage behaviour, the manifest settings (no backup, no cleartext) and the sign-in flow against a real API are still untested on a device.
 4. **Mobile MFA enrolment** is not implemented: Owners and Super Admins must finish authenticator setup on the web portal first.
 5. Real e-mail (verification, invitation, reset) is still a log transport until Phase 6.
 6. The step-up prompt (re-enter password/code) has no dedicated end-to-end test that forces it; the API side is covered by the Phase 1A tests.
