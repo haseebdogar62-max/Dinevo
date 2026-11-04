@@ -171,3 +171,66 @@ class CafeGradientButton extends StatelessWidget {
     );
   }
 }
+
+/// Outlined companion to [CafeButton] for the second action on a screen (for example
+/// "Create account" under "Sign in"). It takes its colour from a module accent, so both
+/// buttons of a pair belong to the same colour family. Text and border use the accent's
+/// readable "ink" for the active brightness (the plain accent is too dark on a dark screen).
+class CafeSecondaryButton extends StatelessWidget {
+  const CafeSecondaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.module = CafeModule.dashboard,
+    this.icon,
+    this.expand = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final CafeModule module;
+  final IconData? icon;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cafe;
+    final enabled = onPressed != null;
+    final ink = enabled ? c.moduleInk(module) : c.textMuted;
+    final reduced = CafeMotion.reduced(context);
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: c.surface1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CafeRadius.md),
+          side: BorderSide(color: enabled ? ink : c.border, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(CafeRadius.md),
+          onTap: onPressed,
+          splashFactory: reduced ? NoSplash.splashFactory : InkRipple.splashFactory,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: CafeLayout.touchTarget, minWidth: CafeLayout.touchTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: CafeSpace.x20, vertical: CafeSpace.x12),
+              child: Row(
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 20, color: ink), const SizedBox(width: CafeSpace.x8)],
+                  Flexible(
+                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: ink)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

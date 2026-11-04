@@ -8,6 +8,11 @@ const staffConfig = CafeAppConfig(appKey: 'admin', access: AppAccess.restaurant,
 const customerConfig = CafeAppConfig(appKey: 'customer', access: AppAccess.customer, gradient: CafeGradients.brand);
 
 Future<void> pumpApp(WidgetTester tester, CafeAppConfig config, FakeApi api, {MemoryTokenStore? store}) async {
+  // A normal phone (360 x 800 dp) instead of the 800 x 600 default of the test window.
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(CafeApp(
     config: config,
     apiBaseUrl: 'http://test.invalid/api/v1',
@@ -19,6 +24,8 @@ Future<void> pumpApp(WidgetTester tester, CafeAppConfig config, FakeApi api, {Me
   // Splash + page transition; the splash spinner animates forever, so settle by time, not by frames.
   await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 400));
+  // The welcome screen staggers its text and buttons in over about 1.5 s; let that finish.
+  await tester.pump(const Duration(milliseconds: 1500));
 }
 
 void main() {
@@ -33,7 +40,7 @@ void main() {
     await pumpApp(tester, staffConfig, api);
 
     expect(find.text('Sign in'), findsWidgets);
-    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 400));
 
     await tester.enterText(find.byType(TextField).at(0), 'owner@example.test');
@@ -71,7 +78,7 @@ void main() {
   testWidgets('wrong password shows a friendly error and stays on the login screen', (tester) async {
     final api = FakeApi()..loginErrors.add(ApiException(status: 401, code: ApiCodes.invalidCredentials, message: 'raw server text'));
     await pumpApp(tester, staffConfig, api);
-    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.enterText(find.byType(TextField).at(0), 'owner@example.test');
     await tester.enterText(find.byType(TextField).at(1), 'nope');
@@ -84,7 +91,7 @@ void main() {
   testWidgets('after a failed sign-in the email stays readable and only the password is hidden', (tester) async {
     final api = FakeApi()..loginErrors.add(ApiException(status: 401, code: ApiCodes.invalidCredentials, message: 'x'));
     await pumpApp(tester, staffConfig, api);
-    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.enterText(find.byType(TextField).at(0), 'owner@example.test');
     await tester.enterText(find.byType(TextField).at(1), 'nope');
@@ -104,7 +111,7 @@ void main() {
   testWidgets('client-side validation blocks an empty form without calling the server', (tester) async {
     final api = FakeApi();
     await pumpApp(tester, staffConfig, api);
-    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 100));
@@ -128,7 +135,7 @@ void main() {
       profile: FakeApi.profileOf(memberships: [], permissions: const []),
     );
     await pumpApp(tester, staffConfig, api);
-    await tester.tap(find.widgetWithText(CafeGradientButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.enterText(find.byType(TextField).at(0), 'c@example.test');
     await tester.enterText(find.byType(TextField).at(1), 'some password');
@@ -149,5 +156,59 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Hello, Owner One'), findsOneWidget);
+  });
+
+  testWidgets('welcome screen has an English | اردو switch that flips the whole app and back', (tester) async {
+    await pumpApp(tester, customerConfig, FakeApi());
+    expect(find.text('Your favourite cafes, in one place.'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('اردو'), findsOneWidget);
+
+    await tester.tap(find.text('اردو'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('آپ کے پسندیدہ کیفے، ایک ہی جگہ۔'), findsOneWidget);
+    expect(find.text('اکاؤنٹ بنائیں'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(WelcomeScreen))), TextDirection.rtl);
+    // The switch keeps English on the left and Urdu on the right, also in an Urdu screen.
+    expect(tester.getCenter(find.text('English')).dx, lessThan(tester.getCenter(find.text('اردو')).dx));
+
+    await tester.tap(find.text('English'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Your favourite cafes, in one place.'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(WelcomeScreen))), TextDirection.ltr);
+  });
+
+  testWidgets('the language switch is also on the sign-in screen', (tester) async {
+    await pumpApp(tester, customerConfig, FakeApi());
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Use your email and password.'), findsOneWidget);
+
+    await tester.tap(find.text('اردو'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('اپنی ای میل اور پاس ورڈ استعمال کریں۔'), findsOneWidget);
+  });
+
+  testWidgets('sign in and create account use one colour family (indigo) on every entry screen', (tester) async {
+    await pumpApp(tester, customerConfig, FakeApi());
+    expect(tester.widget<CafeButton>(find.widgetWithText(CafeButton, 'Sign in')).intent, CafeIntent.dashboard);
+    expect(tester.widget<CafeSecondaryButton>(find.byType(CafeSecondaryButton)).module, CafeModule.dashboard);
+
+    await tester.tap(find.widgetWithText(CafeButton, 'Sign in'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<CafeButton>(find.widgetWithText(CafeButton, 'Sign in')).intent, CafeIntent.dashboard);
+  });
+
+  testWidgets('the welcome picture is described for screen readers', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, customerConfig, FakeApi());
+    expect(find.bySemanticsLabel('A cup of coffee with steam rising from it'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the staff app has no create-account button (staff accounts are made by the owner)', (tester) async {
+    await pumpApp(tester, staffConfig, FakeApi());
+    expect(find.byType(CafeSecondaryButton), findsNothing);
+    expect(find.widgetWithText(CafeButton, 'Sign in'), findsOneWidget);
   });
 }

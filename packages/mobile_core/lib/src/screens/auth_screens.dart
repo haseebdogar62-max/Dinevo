@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -7,12 +8,14 @@ import '../auth/cafe_api.dart';
 import '../auth/auth_models.dart';
 import '../components/cafe_button.dart';
 import '../components/cafe_fields.dart';
+import '../components/cafe_language_toggle.dart';
 import '../components/cafe_surfaces.dart';
 import '../components/fade_slide_in.dart';
 import '../l10n/strings.dart';
 import '../theme/cafe_theme.dart';
 import '../theme/generated/cafe_tokens.dart';
 import '../theme/motion.dart';
+import 'welcome_art.dart';
 
 final RegExp _emailRe = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
@@ -108,6 +111,8 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = CafeStrings.of(context);
+    // English | اردو switch: in the app bar when there is one, otherwise at the top of the page.
+    final language = CafeLanguageToggle.fromScope(context);
     return Scaffold(
       appBar: onBack == null
           ? null
@@ -117,6 +122,9 @@ class _Page extends StatelessWidget {
                 icon: const BackButtonIcon(),
                 onPressed: onBack,
               ),
+              actions: [
+                if (language != null) Padding(padding: const EdgeInsetsDirectional.only(end: CafeSpace.x16), child: Center(child: language)),
+              ],
             ),
       body: SafeArea(
         child: Center(
@@ -124,7 +132,10 @@ class _Page extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
               padding: const EdgeInsets.all(CafeSpace.x24),
-              children: children,
+              children: [
+                if (onBack == null && language != null) Align(alignment: AlignmentDirectional.centerEnd, child: language),
+                ...children,
+              ],
             ),
           ),
         ),
@@ -133,7 +144,6 @@ class _Page extends StatelessWidget {
   }
 }
 
-/// A notice with an icon (never colour only) for access problems and errors.
 class InlineNotice extends StatelessWidget {
   const InlineNotice({super.key, required this.message, this.error = true});
 
@@ -164,13 +174,15 @@ class InlineNotice extends StatelessWidget {
   }
 }
 
+/// First screen of the signed-out apps (design "B - Steam"): language switch, the animated cup,
+/// name, tagline, one short sentence, and the two actions pinned to the bottom.
+/// Under "Remove animations" everything appears at once.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({
     super.key,
     required this.access,
     required this.title,
     required this.tagline,
-    required this.gradient,
     required this.onSignIn,
     this.onCreateAccount,
     this.notice,
@@ -179,7 +191,6 @@ class WelcomeScreen extends StatelessWidget {
   final AppAccess access;
   final String title;
   final String tagline;
-  final CafeGradientStyle gradient;
   final VoidCallback onSignIn;
   final VoidCallback? onCreateAccount;
   final String? notice;
@@ -188,43 +199,77 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = CafeStrings.of(context);
     final theme = Theme.of(context);
+    final c = context.cafe;
     final body = access == AppAccess.customer ? s.t('welcome.body.customer') : s.t('welcome.body.restaurant');
-    return _Page(
-      children: [
-        const SizedBox(height: CafeSpace.x32),
-        FadeSlideIn(child: Center(child: BrandMark(size: 96, gradient: gradient))),
-        const SizedBox(height: CafeSpace.x24),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 60),
-          child: Text(title, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: CafeSpace.x8),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 120),
-          child: Text(tagline, style: theme.textTheme.titleSmall?.copyWith(color: context.cafe.textSecondary), textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: CafeSpace.x24),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 180),
-          child: Text(body, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-        ),
-        if (notice != null) ...[
-          const SizedBox(height: CafeSpace.x24),
-          InlineNotice(message: notice!),
-        ],
-        const SizedBox(height: CafeSpace.x32),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 240),
-          child: CafeGradientButton(gradient: gradient, label: s.t('action.sign_in'), icon: Icons.login_rounded, onPressed: onSignIn, expand: true),
-        ),
-        if (onCreateAccount != null) ...[
-          const SizedBox(height: CafeSpace.x12),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 300),
-            child: CafeButton(intent: CafeIntent.add, label: s.t('action.create_account'), icon: Icons.person_add_alt_1_outlined, onPressed: onCreateAccount, expand: true),
+    final language = CafeLanguageToggle.fromScope(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // The picture shrinks on short or narrow phones instead of pushing the buttons off screen.
+                final art = math.max(160.0, math.min(300.0, math.min(box.maxWidth * 0.74, box.maxHeight * 0.34)));
+                return CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(CafeSpace.x24, CafeSpace.x8, CafeSpace.x24, CafeSpace.x32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (language != null) Align(alignment: AlignmentDirectional.centerEnd, child: language),
+                            const SizedBox(height: CafeSpace.x16),
+                            Center(child: WelcomeArt(size: art, semanticLabel: s.t('welcome.art'))),
+                            const SizedBox(height: CafeSpace.x24),
+                            FadeSlideIn(
+                              delay: const Duration(milliseconds: 800),
+                              child: Text(title, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
+                            ),
+                            const SizedBox(height: CafeSpace.x8),
+                            FadeSlideIn(
+                              delay: const Duration(milliseconds: 950),
+                              child: Text(
+                                tagline,
+                                style: theme.textTheme.titleSmall?.copyWith(color: c.moduleInk(CafeModule.dashboard), fontWeight: CafeType.bold),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(height: CafeSpace.x16),
+                            FadeSlideIn(
+                              delay: const Duration(milliseconds: 1100),
+                              child: Text(body, style: theme.textTheme.bodyMedium?.copyWith(color: c.textSecondary), textAlign: TextAlign.center),
+                            ),
+                            if (notice != null) ...[
+                              const SizedBox(height: CafeSpace.x16),
+                              InlineNotice(message: notice!),
+                            ],
+                            const Spacer(),
+                            const SizedBox(height: CafeSpace.x24),
+                            FadeSlideIn(
+                              delay: const Duration(milliseconds: 1250),
+                              child: CafeButton(intent: CafeIntent.dashboard, label: s.t('action.sign_in'), icon: Icons.login_rounded, onPressed: onSignIn, expand: true),
+                            ),
+                            if (onCreateAccount != null) ...[
+                              const SizedBox(height: CafeSpace.x12),
+                              FadeSlideIn(
+                                delay: const Duration(milliseconds: 1350),
+                                child: CafeSecondaryButton(label: s.t('action.create_account'), icon: Icons.person_add_alt_1_outlined, onPressed: onCreateAccount, expand: true),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -305,7 +350,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: CafeSpace.x24),
             CafeButton(
-              intent: CafeIntent.confirm,
+              intent: CafeIntent.dashboard,
               label: s.t('action.sign_in'),
               icon: Icons.lock_open_rounded,
               loading: widget.auth.busy,
@@ -381,7 +426,7 @@ class _MfaScreenState extends State<MfaScreen> {
                 enabled: !widget.auth.busy,
               ),
               const SizedBox(height: CafeSpace.x24),
-              CafeButton(intent: CafeIntent.confirm, label: s.t('action.verify'), loading: widget.auth.busy, onPressed: _submitBackup, expand: true),
+              CafeButton(intent: CafeIntent.dashboard, label: s.t('action.verify'), loading: widget.auth.busy, onPressed: _submitBackup, expand: true),
             ] else
               CafeOtpField(
                 key: _otpKey,
@@ -475,7 +520,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: CafeSpace.x24),
           InlineNotice(message: s.t('register.done'), error: false),
           const SizedBox(height: CafeSpace.x24),
-          CafeButton(intent: CafeIntent.confirm, label: s.t('action.sign_in'), onPressed: widget.onBack, expand: true),
+          CafeButton(intent: CafeIntent.dashboard, label: s.t('action.sign_in'), onPressed: widget.onBack, expand: true),
         ],
       );
     }
@@ -503,7 +548,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           enabled: !_busy,
         ),
         const SizedBox(height: CafeSpace.x24),
-        CafeButton(intent: CafeIntent.add, label: s.t('action.create_account'), icon: Icons.person_add_alt_1_outlined, loading: _busy, onPressed: () => unawaited(_submit()), expand: true),
+        CafeButton(intent: CafeIntent.dashboard, label: s.t('action.create_account'), icon: Icons.person_add_alt_1_outlined, loading: _busy, onPressed: () => unawaited(_submit()), expand: true),
       ],
     );
   }

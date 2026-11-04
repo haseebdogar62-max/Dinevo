@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../auth/auth_controller.dart';
 import '../auth/cafe_api.dart';
 import '../auth/token_store.dart';
+import '../components/cafe_language_toggle.dart';
 import '../l10n/strings.dart';
 import '../screens/auth_screens.dart';
 import '../screens/home_screens.dart';
@@ -105,6 +106,7 @@ class _CafeAppState extends State<CafeApp> {
           theme: CafeTheme.light(urdu: urdu),
           darkTheme: CafeTheme.dark(urdu: urdu),
           onGenerateTitle: (ctx) => widget.config.title(CafeStrings.of(ctx)),
+          builder: (context, child) => LanguageScope(settings: _settings, child: child ?? const SizedBox.shrink()),
           home: _auth == null
               ? const _ConfigMissing()
               : _Root(
@@ -148,7 +150,9 @@ class _RootState extends State<_Root> {
     super.didChangeDependencies();
     if (_timerStarted) return;
     _timerStarted = true;
-    final d = widget.splashDuration ?? CafeMotion.duration(context, CafeDurations.splash);
+    // No fixed wait: a signed-out visitor goes straight to the animated welcome screen as soon as the
+    // saved session has been checked. The logo splash only shows while a saved session is restored.
+    final d = widget.splashDuration ?? Duration.zero;
     _splashTimer = Timer(d, () {
       if (mounted) setState(() => _splashDone = true);
     });
@@ -199,7 +203,6 @@ class _RootState extends State<_Root> {
                     access: widget.config.access,
                     title: title,
                     tagline: widget.config.tagline(s),
-                    gradient: widget.config.gradient,
                     notice: _issueText(s),
                     onSignIn: () {
                       widget.auth.clearError();

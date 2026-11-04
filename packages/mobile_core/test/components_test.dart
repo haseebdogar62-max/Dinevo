@@ -154,4 +154,68 @@ void main() {
       expect(Theme.of(urduCtx).textTheme.bodyMedium!.height, CafeType.lineHeightUrdu);
     });
   });
+
+  group('CafeSecondaryButton', () {
+    testWidgets('shows its label and calls onPressed', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(host(CafeSecondaryButton(label: 'Create account', onPressed: () => taps++)));
+      expect(find.text('Create account'), findsOneWidget);
+      await tester.tap(find.text('Create account'));
+      expect(taps, 1);
+    });
+
+    testWidgets('is silent when onPressed is null and is at least 48 dp tall', (tester) async {
+      await tester.pumpWidget(host(const CafeSecondaryButton(label: 'Create account', onPressed: null)));
+      final ink = tester.widget<InkWell>(find.descendant(of: find.byType(CafeSecondaryButton), matching: find.byType(InkWell)));
+      expect(ink.onTap, isNull);
+      expect(tester.getSize(find.byType(CafeSecondaryButton)).height, greaterThanOrEqualTo(CafeLayout.touchTarget));
+    });
+
+    testWidgets('is readable in dark mode too (text uses the dark ink, not the plain accent)', (tester) async {
+      await tester.pumpWidget(host(CafeSecondaryButton(label: 'Create account', onPressed: () {}), brightness: Brightness.dark));
+      final text = tester.widget<Text>(find.text('Create account'));
+      expect(text.style!.color, CafeModules.styles[CafeModule.dashboard]!.inkDark);
+    });
+  });
+
+  group('CafeLanguageToggle', () {
+    testWidgets('reports the language that was tapped and ignores a tap on the current one', (tester) async {
+      final tapped = <String>[];
+      await tester.pumpWidget(host(CafeLanguageToggle(languageCode: 'en', onChanged: tapped.add)));
+      await tester.tap(find.text('English'));
+      expect(tapped, isEmpty);
+      await tester.tap(find.text('اردو'));
+      expect(tapped, ['ur']);
+    });
+
+    testWidgets('every segment is at least 44 dp tall', (tester) async {
+      await tester.pumpWidget(host(CafeLanguageToggle(languageCode: 'en', onChanged: (_) {})));
+      expect(tester.getSize(find.byType(InkWell).first).height, greaterThanOrEqualTo(44));
+      expect(tester.getSize(find.byType(InkWell).last).height, greaterThanOrEqualTo(44));
+    });
+  });
+
+  group('WelcomeArt', () {
+    testWidgets('the steam stops by itself, so no endless animation keeps running', (tester) async {
+      await tester.pumpWidget(host(const WelcomeArt(size: 240, semanticLabel: 'art')));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isTrue, reason: 'the intro is animating');
+      // pumpAndSettle fails (times out) if something animates forever; about 8 s are needed here.
+      await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('with "Remove animations" the picture is complete at once and nothing animates', (tester) async {
+      await tester.pumpWidget(host(const WelcomeArt(size: 240, semanticLabel: 'art'), disableAnimations: true));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(find.byType(CustomPaint), findsWidgets);
+    });
+
+    testWidgets('draws in dark mode as well', (tester) async {
+      await tester.pumpWidget(host(const WelcomeArt(size: 240, semanticLabel: 'art'), brightness: Brightness.dark));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
