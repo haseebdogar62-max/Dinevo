@@ -1,0 +1,35 @@
+{
+  "name": "@dinevo/admin-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@dinevo/api-contracts": "workspace:*",
+    "@dinevo/design-tokens": "workspace:*",
+    "@dinevo/shared-types": "workspace:*",
+    "@dinevo/ui": "workspace:*",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource/noto-nastaliq-urdu": "^5.2.0",
+    "@tauri-apps/api": "^2.8.0",
+    "lucide-react": "^0.540.0",
+    "motion": "^12.23.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.9.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.1.0",
+    "vite": "^7.1.0"
+  }
+}

@@ -1,0 +1,75 @@
+/* Shared base styles for the Dinevo web apps. Import after "tailwindcss". */
+@import '@dinevo/design-tokens/tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  html {
+    background: var(--dv-bg);
+    color: var(--dv-ink);
+    font-family: var(--font-sans);
+  }
+  html[lang='ur'] {
+    font-family: var(--font-urdu);
+    line-height: 2;
+  }
+  /* Nastaliq script is tall: headings need more room and no letter-spacing. */
+  html[lang='ur'] :is(h1, h2, h3) {
+    line-height: 2.1;
+    letter-spacing: normal;
+    padding-block: 0.15em;
+  }
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(60rem 40rem at 0% 0%, rgb(108 76 241 / 0.18), transparent 60%),
+      radial-gradient(50rem 36rem at 100% 0%, rgb(236 72 153 / 0.14), transparent 60%),
+      radial-gradient(50rem 40rem at 50% 100%, rgb(37 99 235 / 0.14), transparent 60%), var(--dv-bg);
+    background-attachment: fixed;
+  }
+}
+
+@utility dv-glass {
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-line);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 12px 40px -24px var(--dv-glow);
+}
+
+@utility dv-gradient-text {
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-violet),
+    var(--color-brand-pink),
+    var(--color-brand-blue)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Reduced motion: either chosen in Settings, or the device asks for it and "Full" is not forced. */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Nastaliq glyphs reach outside the inline box; give the gradient room so it is not clipped. */
+html[lang='ur'] .dv-gradient-text {
+  display: inline-block;
+  padding: 0.45em 0.15em;
+  margin-block: -0.45em;
+}

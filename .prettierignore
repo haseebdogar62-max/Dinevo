@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/dist/**
+**/target/**
+**/gen/**
+apps/customer-android/**
+apps/admin-desktop/src-tauri/**
+packages/design-tokens/src/generated/**

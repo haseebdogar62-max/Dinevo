@@ -1,0 +1,31 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Rust / Tauri
+apps/admin-desktop/src-tauri/target/
+apps/admin-desktop/src-tauri/gen/
+
+# Flutter
+apps/customer-android/.dart_tool/
+apps/customer-android/build/
+apps/customer-android/.flutter-plugins
+apps/customer-android/.flutter-plugins-dependencies
+apps/customer-android/android/.gradle/
+apps/customer-android/android/local.properties
+apps/customer-android/android/key.properties
+*.jks
+*.keystore
+
+# Supabase local
+backend/supabase/.branches/
+backend/supabase/.temp/
