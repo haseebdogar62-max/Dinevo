@@ -50,6 +50,9 @@ jobs:
         with:
           workspaces: apps/admin-desktop/src-tauri
       - run: pnpm install --frozen-lockfile
+      - name: Windows tool check script runs
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File scripts\check-windows.ps1
       - name: Rust tests
         working-directory: apps/admin-desktop/src-tauri
         run: cargo test --locked

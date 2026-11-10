@@ -14,6 +14,14 @@
 Windows desktop builds also need Microsoft C++ Build Tools ("Desktop development with C++") and
 WebView2 (already present on Windows 10/11). See https://tauri.app/start/prerequisites/.
 
+### Windows quick check
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check-windows.ps1
+```
+
+It lists which tools are installed and the install command for each missing one.
+
 ## 2. Commands
 
 | Command              | What it does                                                                    |
