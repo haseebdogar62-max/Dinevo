@@ -62,6 +62,8 @@ pnpm build && pnpm test                                # 273 tests
 bash infrastructure/scripts/e2e-up.sh --build          # then the browser tests as in section 0b
 ```
 
+Windows 11 **without** WSL: [WINDOWS_DEMO.md](WINDOWS_DEMO.md) (PostgreSQL and Redis installed on Windows, `node infrastructure/scripts/demo.mjs setup`). It runs the websites for hand-testing; the automated tests above still need Linux.
+
 Keep the project inside the Linux file system (for example `~/cafeos`), not under `/mnt/c/...` (slow, and Windows line endings can break the scripts). The system PostgreSQL and Redis that `apt` installs may start on ports 5432 and 6379; they are not used.
 
 ## 1. Rules

@@ -154,3 +154,19 @@ Newest entries at the bottom. Only record what actually happened.
 **Checked in the real Codespace (2026-11-04).** With a real browser on the three public addresses, a wrong-password sign-in gives 401 `invalid_credentials` on 3001 and 3002 and on 3000 (customer), and a deliberately weak-password register on 3000 gives 400 `validation_failed` (no account created). None gives 403 `forbidden` any more. Not done: the owner's own click-through on his phone.
 
 **CI note (commit 859f834).** The first CI run had one browser test fail once (`settings changes show up in the dashboard checklist`: the address item was still shown after saving). A re-run of the failed job passed (31/31). The change in this commit does not touch settings, so this looks like an intermittent failure, but the cause was not found. A possible suspect, not proven: the settings form copies server values back into its fields whenever the tenant object changes (`useEffect` in `apps/admin-web/src/app/(app)/settings/page.tsx`), which could overwrite typing if the tenant is re-read at the wrong moment. Watch for it; if it appears again, reproduce before changing anything.
+
+
+## 2026-11-10 — Running the websites on Windows 11 without Ubuntu
+
+**What happened.** The owner asked for a way to run the websites on his Windows 11 computer other than Ubuntu/WSL. Options given: a PowerShell script, Docker Desktop, or keep Codespaces; he chose the PowerShell script.
+
+**What was built.** `infrastructure/scripts/demo.mjs` (Node, no dependencies) and docs/WINDOWS_DEMO.md. It uses the PostgreSQL 16 and Redis (Memurai) the person installs on Windows, then does what `codespace-demo.sh` does: build, create the database and the env file, start the API and the three sites, create the demo Super Admin and owner with one-time links (no default passwords), `check`, `stop`, `start`, `update`, `reset`. `db-setup.ts` got one switch, `CAFEOS_DB_DROP=1`, used only by `reset`.
+
+**Why Node and not PowerShell.** PowerShell could not be installed in the sandbox (the download host is not allowed), so a PowerShell script could not have been run at all before handing it over. A Node script runs here, and Windows PowerShell 5.1 and execution-policy problems do not apply.
+
+**Found while testing.** On Linux, Next.js renames its process to `next-server (vX)`, so a command-line check for the project folder did not recognise it and `stop` left three servers running (the next `start` then refused with "port in use"). Fixed: the check also accepts that name; saved process ids are ignored if they were saved before the last restart of the computer.
+
+**Verified (Linux, real PostgreSQL 16 and Redis, production builds):** `setup --skip-build`, `check` (the request a browser sends is accepted, a forged cross-site one is refused with 403), `stop` (all four processes gone), `start`, `reset` (new database, new links, exactly one tenant), the owner invite link opens, messages for PostgreSQL down, Redis down, a busy port, never set up, unknown command, refusing to wipe a folder with another name, and the password prompt in a real terminal (the typed text is not shown). ESLint and Prettier pass.
+
+**Not verified.** Everything on a real Windows 11 machine. Specifically: `taskkill` and the PowerShell lookup that identifies our processes, starting `pnpm`/`npm` through a shell, the long first build with Windows paths, the winget install IDs (looked up on the web, not run), and `update` (needs the network and the Prisma download, blocked in the sandbox).
+

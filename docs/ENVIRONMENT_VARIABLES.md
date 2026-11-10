@@ -36,6 +36,7 @@ Last updated: 2026-10-31.
 |---|---|---|
 | `CAFEOS_SUPERUSER_URL` | `db:setup`, API tests, CI | PostgreSQL superuser URL, used **only** to create roles and the database. Never given to the running API |
 | `CAFEOS_DB_NAME` | `db:setup` | Database name, default `cafeos_dev` |
+| `CAFEOS_DB_DROP` | `db:setup` (demo runner `reset` only) | `1` drops the database named in `CAFEOS_DB_NAME` before creating it. Never set it for data you want to keep |
 | `CAFEOS_{OWNER,APP,AUTH,PLATFORM}_PASSWORD` | `db:setup` | Role passwords (set them in production) |
 | `DATABASE_MIGRATION_URL` | `migrate`, `cli:seed`, Prisma CLI | Owner role. **Not present in the running API container** |
 | `PRISMA_SCHEMA_ENGINE_BINARY`, `PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING` | Claude sandbox only | Workaround for blocked engine downloads (`infrastructure/scripts/sandbox-env.sh`). Not needed on normal machines or CI |

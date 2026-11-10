@@ -3,6 +3,7 @@
  *   CAFEOS_SUPERUSER_URL   superuser connection (setup only), e.g. postgresql://postgres@127.0.0.1:5433/postgres
  *   CAFEOS_DB_NAME         database name (default: cafeos_dev)
  *   CAFEOS_{OWNER,APP,AUTH,PLATFORM}_PASSWORD  optional role passwords
+ *   CAFEOS_DB_DROP=1       drop the database first (demo runner `reset`; never set it for real data)
  */
 import { setupDatabase } from '../src/admin';
 
@@ -19,6 +20,8 @@ async function main(): Promise<void> {
       auth: process.env.CAFEOS_AUTH_PASSWORD,
       platform: process.env.CAFEOS_PLATFORM_PASSWORD,
     },
+    // Only the demo runner's `reset` sets this: it wipes the database named in CAFEOS_DB_NAME first.
+    dropIfExists: process.env.CAFEOS_DB_DROP === '1',
   });
   const hide = (u: string): string => u.replace(/:[^:@/]+@/, ':***@');
   console.log(`database "${dbName}" is ready`);

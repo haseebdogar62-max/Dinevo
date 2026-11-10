@@ -3,6 +3,8 @@
 Yeh guide owner ke liye hai: teeno websites apne browser mein kholne aur khud click karke test karne ke liye.
 Kuch install nahi karna, sirf GitHub account aur phone mein authenticator app (Google Authenticator ya Microsoft Authenticator).
 
+Windows 11 par apne computer mein chalana ho (Ubuntu ke baghair): [WINDOWS_DEMO.md](WINDOWS_DEMO.md).
+
 ## What you get
 
 | Website          | Port | What it is                   |
