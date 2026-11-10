@@ -85,8 +85,14 @@ test.describe('restaurant admin: real work against the real API', () => {
     await confirmIfAsked(page, fx.owner);
     await expect(page.getByText('Settings saved')).toBeVisible();
     await page.goto(`${admin}/`);
-    await expect(page.getByText('Add a contact phone number')).toHaveCount(0);
-    await expect(page.getByText('Add the restaurant address')).toHaveCount(0);
+    // The checklist lists every step. A finished step stays on the list (struck through) and loses its "Go" button.
+    // Waiting for the row first matters: while the dashboard is still loading no row exists, which would make
+    // "no Go button" true for the wrong reason (this test used to pass or fail depending on page speed).
+    for (const label of ['Add a contact phone number', 'Add the restaurant address']) {
+      const row = page.getByRole('listitem').filter({ hasText: label });
+      await expect(row).toBeVisible();
+      await expect(row.getByRole('link', { name: 'Go' })).toHaveCount(0);
+    }
   });
 
   test('owner changes a role and the change is saved', async ({ page }) => {
