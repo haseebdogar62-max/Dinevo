@@ -48,7 +48,6 @@ Android:
 
 ```bash
 cd apps/customer-android
-flutter create --platforms=android --org com.dinevo --project-name dinevo_customer .   # first time only
 flutter pub get && flutter analyze && flutter test
 flutter run            # or: flutter build apk --debug
 ```
