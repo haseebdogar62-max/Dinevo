@@ -5,7 +5,9 @@ const shots = process.env.E2E_SCREENSHOTS;
 const unique = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 async function shot(page: Page, name: string) {
-  if (shots) await page.screenshot({ path: `${shots}/${name}.jpg`, type: 'jpeg', quality: 70 });
+  if (!shots) return;
+  await page.waitForTimeout(600); // let page transitions finish
+  await page.screenshot({ path: `${shots}/${name}.jpg`, type: 'jpeg', quality: 70 });
 }
 
 async function signUpAndCreateRestaurant(page: Page, restaurant: string) {
@@ -150,6 +152,8 @@ test('demo owner sees the seeded menu; demo cashier gets a read-only menu', asyn
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 
   await signIn(page, 'cashier@dinevo.local');
+  // After signing in the app returns to the page you signed out from.
+  await page.getByRole('link', { name: 'Overview' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dinevo Demo Cafe' })).toBeVisible();
   await page.getByRole('link', { name: 'Menu' }).click();
   await expect(

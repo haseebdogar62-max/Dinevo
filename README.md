@@ -3,8 +3,8 @@
 Restaurant and cafe management ecosystem: customer Android app, customer website, and a restaurant
 admin platform (browser + installable Windows app). English and Urdu, light and dark, offline-first.
 
-> **Status: Phase 1 (foundation).** Design system, themes, English/Urdu RTL, and the web, desktop and
-> Android shells. No business modules yet - they start in Phase 2 after Phase 1 is approved.
+> **Status: Phase 2.** Accounts, restaurants, team roles and menu management on Supabase with
+> Row Level Security. Solid colours only (no gradients, enforced by `pnpm check:gradients`).
 > This branch (`dinevo`) is a fresh start on a new stack. The earlier Next.js/NestJS work is
 > untouched on `main`.
 
@@ -27,7 +27,7 @@ admin platform (browser + installable Windows app). English and Urdu, light and 
 | `packages/validation`    | Zod schemas (stored preferences are validated before use).              |
 | `packages/api-contracts` | Contracts between apps (currently the desktop runtime command).         |
 
-`backend/supabase` (migrations, functions, seed) is empty until Phase 2.
+`backend/supabase`: SQL migrations, development seed, local Supabase config. See [docs/database/schema.md](docs/database/schema.md).
 
 ## Quick start
 
@@ -40,7 +40,8 @@ pnpm install
 pnpm dev:admin        # http://localhost:5173
 pnpm dev:customer     # http://localhost:5174
 pnpm dev:desktop      # Windows desktop app (needs Rust)
-pnpm verify           # tokens check + format + lint + types + tests + builds
+pnpm test:db          # database + security tests (no Docker needed)
+pnpm verify           # everything: tokens, db types, no-gradients, format, lint, types, tests, builds
 pnpm build:desktop    # Windows installer (.exe)
 ```
 
@@ -58,7 +59,9 @@ flutter run            # or: flutter build apk --debug
 - No fake screens or dead buttons. If something is on screen, it works.
 - TypeScript stays strict. Colours and sizes come from `tokens.json`, never hard-coded.
 - No paid service is required for core functionality. No payment gateway APIs.
+- Solid colours only. No gradients anywhere.
 - Secrets never go into the repository or into frontend/mobile code.
 
 More: [architecture](docs/architecture/overview.md) · [setup](docs/deployment/setup.md) ·
-[security notes](docs/security/phase-1.md) · [Phase 1 report](docs/architecture/phase-1-report.md)
+[database](docs/database/schema.md) · [security](docs/security/threat-model.md) ·
+[Phase 1 report](docs/architecture/phase-1-report.md) · [Phase 2 report](docs/architecture/phase-2-report.md)

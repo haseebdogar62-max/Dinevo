@@ -79,6 +79,9 @@ export function useCreateRestaurant() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['restaurants', 'mine'] }),
+    // Remove the cached list (it may say "no restaurants") so the app loads it fresh.
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['restaurants', 'mine'] });
+    },
   });
 }

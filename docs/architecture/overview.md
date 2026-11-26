@@ -39,7 +39,25 @@ docs/  scripts/  tests/
    parhte waqt Zod se validate hoti hai. Android par Phase 1 mein sirf memory mein hai; device par
    save hona Phase 2 ke local database ke saath aayega.
 
-## Planned data flow (from Phase 2)
+## Phase 2 decisions (simple Roman Urdu)
+
+9. **Sirf solid rang.** Aap ki hidayat par koi gradient nahi. `pnpm check:gradients` (aur `pnpm verify`)
+   build fail kar deta hai agar CSS, Tailwind, SVG ya Flutter mein gradient wapas aaye.
+10. **Security database mein.** Har table par Row Level Security hai. App button chhupa bhi de, asal
+    rok database lagata hai, is liye koi doosre restaurant ka data API se bhi nahi parh sakta.
+11. **Bina Docker ke database tests.** `pnpm test:db` ek built-in Postgres (PGlite) mein migrations
+    chala kar 26 tests karta hai — Windows par bhi seedha chalta hai. Wahi tests CI mein asli
+    Supabase par bhi chalte hain.
+12. **Types migrations se bante hain.** `pnpm db:types` SQL se TypeScript types banata hai; types
+    purane hon to `pnpm verify` fail ho jata hai.
+13. **Delete = soft delete.** Category/product hatane par row mitti nahi, `deleted_at` lagta hai, taake
+    purane orders aur audit log ka record rahe.
+14. **Product ek transaction mein.** Product, sizes aur add-ons `save_product` se ek saath save hote
+    hain — adha save kabhi nahi hota.
+15. **Ctrl+N browser mein.** Chrome Ctrl+N ko "naya window" ke liye rakhta hai, is liye browser mein
+    Alt+N bhi diya. Desktop app (EXE) mein Ctrl+N chalta hai.
+
+## Data flow
 
 Apps -> Supabase (Auth, PostgreSQL with Row Level Security, Realtime, Storage, Edge Functions).
 POS and desktop write to local SQLite first, then a sync queue pushes UUID-keyed, idempotent

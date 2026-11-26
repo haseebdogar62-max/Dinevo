@@ -33,7 +33,6 @@ enable_signup = true
 minimum_password_length = 8
 
 [auth.email]
-enable_signup = true
 double_confirm_changes = true
 # Local only: accounts work immediately. Turn confirmations ON in the cloud dashboard.
 enable_confirmations = false

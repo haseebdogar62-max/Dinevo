@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/preferences/preferences_controller.dart';
@@ -23,11 +22,8 @@ class DinevoApp extends ConsumerWidget {
       themeMode: preferences.themeMode,
       locale: preferences.locale,
       supportedLocales: Preferences.supportedLocales,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      // Material, Cupertino and Widgets translations (incl. Urdu) from package:material_ui.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
         // Honour the in-app "reduce animations" switch as well as the device setting.
         final media = MediaQuery.of(context);
@@ -36,7 +32,12 @@ class DinevoApp extends ConsumerWidget {
             disableAnimations:
                 media.disableAnimations || preferences.reduceMotion,
           ),
-          child: child ?? const SizedBox.shrink(),
+          // go_router still reads the old built-in Material theme; the bridge
+          // passes our theme to it until it migrates to package:material_ui.
+          // ignore: deprecated_member_use
+          child: MaterialUiCompatibilityBridge(
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );

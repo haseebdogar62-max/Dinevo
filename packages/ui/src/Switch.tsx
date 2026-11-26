@@ -33,18 +33,12 @@ export function Switch({
         disabled={disabled}
         aria-label={hideLabel ? label : undefined}
         className={cn(
-          'relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200',
+          'inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet',
           checked ? 'bg-action-save' : 'bg-ink/20',
         )}
       >
-        <SwitchPrimitive.Thumb
-          className={cn(
-            'block size-5 rounded-full bg-white shadow transition-transform duration-200',
-            'translate-x-0.5 data-[state=checked]:translate-x-[1.375rem]',
-            'rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[1.375rem]',
-          )}
-        />
+        <SwitchPrimitive.Thumb className="block size-5 rounded-full bg-white shadow transition-[margin] duration-200 data-[state=checked]:ms-5" />
       </SwitchPrimitive.Root>
       {hideLabel ? null : <span>{label}</span>}
     </label>

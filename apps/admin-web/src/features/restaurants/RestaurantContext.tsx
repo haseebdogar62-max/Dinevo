@@ -47,7 +47,8 @@ export function RestaurantGate({ children }: { children: ReactNode }) {
       />
     );
   }
-  if (!membership) return <Navigate to="/onboarding" replace />;
+  if (!membership)
+    return memberships.isFetching ? <FullScreenSpinner /> : <Navigate to="/onboarding" replace />;
   if (permissions.isPending) return <FullScreenSpinner />;
 
   const granted = permissions.data ?? [];
