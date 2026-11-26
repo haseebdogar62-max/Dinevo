@@ -15,7 +15,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         brand:
-          'bg-linear-to-r from-brand-violet via-brand-purple to-brand-pink text-white hover:shadow-[0_10px_28px_-10px_var(--color-brand-violet)]',
+          'bg-brand-violet text-white hover:shadow-[0_10px_28px_-10px_var(--color-brand-violet)]',
         ghost: 'bg-transparent text-ink hover:bg-ink/8 hover:translate-y-0',
         save: 'bg-action-save text-on-action-save hover:shadow-[0_10px_28px_-10px_var(--color-action-save)]',
         add: 'bg-action-add text-on-action-add hover:shadow-[0_10px_28px_-10px_var(--color-action-add)]',

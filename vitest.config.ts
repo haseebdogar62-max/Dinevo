@@ -6,6 +6,13 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./tests/setup.ts'],
-    include: ['packages/**/*.test.{ts,tsx}', 'apps/*-web/src/**/*.test.{ts,tsx}'],
+    include: [
+      'packages/**/*.test.{ts,tsx}',
+      'apps/*-web/src/**/*.test.{ts,tsx}',
+      'backend/tests/**/*.test.ts',
+    ],
+    exclude: ['**/node_modules/**', 'tests/e2e/**'],
+    testTimeout: 30_000,
+    hookTimeout: 120_000,
   },
 });

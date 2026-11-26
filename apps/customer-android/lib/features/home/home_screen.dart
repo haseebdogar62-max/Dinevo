@@ -45,7 +45,7 @@ class HomeScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(DinevoTokens.spaceLg),
             decoration: BoxDecoration(
-              gradient: AppTheme.brandGradient,
+              color: AppTheme.brandSurface,
               borderRadius: BorderRadius.circular(DinevoTokens.radiusXl),
             ),
             child: Column(

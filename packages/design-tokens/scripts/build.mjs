@@ -59,6 +59,7 @@ ${Object.entries(tokens.radius)
   --dv-ink-muted: #475569;
   --dv-line: rgb(15 23 42 / 0.1);
   --dv-glow: rgb(108 76 241 / 0.28);
+  --dv-brand-text: ${tokens.color.brand.violet};
 ${Object.entries(tokens.duration)
   .map(([k, v]) => `  --dv-duration-${k}: ${v}ms;`)
   .join('\n')}
@@ -73,6 +74,7 @@ ${Object.entries(tokens.duration)
   --dv-ink-muted: #94a3b8;
   --dv-line: rgb(248 250 252 / 0.12);
   --dv-glow: rgb(139 92 246 / 0.4);
+  --dv-brand-text: ${tokens.color.brand.purple};
 }
 `;
 

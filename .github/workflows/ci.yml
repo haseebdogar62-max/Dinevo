@@ -35,6 +35,59 @@ jobs:
             apps/customer-web/dist
           retention-days: 7
 
+  supabase-e2e:
+    name: Real Supabase (database tests + browser end-to-end)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase (applies migrations + seed)
+        run: supabase start --workdir backend -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Read local API URL and anon key
+        run: |
+          supabase status --workdir backend -o env > /tmp/supabase.env
+          set -a; . /tmp/supabase.env; set +a
+          KEY="${ANON_KEY:-$PUBLISHABLE_KEY}"
+          echo "VITE_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "API: $API_URL"
+      - run: pnpm install --frozen-lockfile
+      - name: Database tests against real Supabase Postgres
+        run: pnpm test:db
+        env:
+          DINEVO_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      - name: Supabase database linter
+        run: supabase db lint --workdir backend --level warning --fail-on error
+      - name: Build admin web against local Supabase
+        run: pnpm tokens:build && pnpm --filter @dinevo/admin-web build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Browser end-to-end tests
+        run: mkdir -p e2e-shots && pnpm e2e
+        env:
+          E2E_SCREENSHOTS: e2e-shots
+      - name: Print screenshots (base64, for review without artifact download)
+        if: always()
+        run: |
+          for f in e2e-shots/*.jpg; do
+            [ -f "$f" ] || continue
+            echo "SHOT-BEGIN $(basename "$f")"
+            base64 -w 3000 "$f" | sed 's/^/SHOT-DATA /'
+            echo "SHOT-END"
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results
+          retention-days: 7
+
   desktop-windows:
     name: Windows desktop (Tauri 2)
     runs-on: windows-latest

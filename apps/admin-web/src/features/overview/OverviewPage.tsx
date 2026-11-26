@@ -1,18 +1,20 @@
 import { motion } from 'motion/react';
-import { Globe, Languages, MonitorSmartphone, Paintbrush, SunMoon, Tag } from 'lucide-react';
-import { actionNames, tokens } from '@dinevo/design-tokens';
-import { locales } from '@dinevo/shared-types';
-import { GlassCard, useMessages, type Messages } from '@dinevo/ui';
+import { CheckCircle2, FolderTree, Globe, MonitorSmartphone, Soup, Star } from 'lucide-react';
+import { GlassCard, Skeleton, useMessages, type Messages } from '@dinevo/ui';
+import { useErrorText } from '../../lib/errors';
+import { useMenuStats } from '../menu/api';
+import { useRestaurant } from '../restaurants/RestaurantContext';
 import { AnimatedNumber } from './AnimatedNumber';
 import { useDesktopRuntime } from './useDesktopRuntime';
 
 type Key =
   | 'title'
   | 'subtitle'
-  | 'brandColours'
-  | 'actionColours'
-  | 'languages'
-  | 'themes'
+  | 'categories'
+  | 'products'
+  | 'available'
+  | 'featured'
+  | 'role'
   | 'runtime'
   | 'browser'
   | 'desktop'
@@ -25,12 +27,13 @@ type Key =
 
 const messages: Messages<Key> = {
   en: {
-    title: 'Foundation overview',
-    subtitle: 'Live facts about this build. Business modules arrive in the next phases.',
-    brandColours: 'Brand and accent colours',
-    actionColours: 'Action button colours',
-    languages: 'Languages',
-    themes: 'Themes',
+    title: 'Overview',
+    subtitle: 'Live numbers from your menu. Sales and orders arrive with the POS phase.',
+    categories: 'Categories',
+    products: 'Products',
+    available: 'Available now',
+    featured: 'Featured',
+    role: 'Your role',
     runtime: 'Running in',
     browser: 'Web browser',
     desktop: 'Windows desktop app',
@@ -40,15 +43,16 @@ const messages: Messages<Key> = {
     development: 'Development',
     production: 'Production',
     phaseNote:
-      'Phase 1 delivers the shared design system, themes, English/Urdu with right-to-left layout, and the web, desktop and Android shells.',
+      'Phase 2 adds accounts, restaurants, team roles and menu management on a secure database.',
   },
   ur: {
-    title: 'بنیاد کا جائزہ',
-    subtitle: 'اس بلڈ کی اصل معلومات۔ کاروباری ماڈیول اگلے مراحل میں آئیں گے۔',
-    brandColours: 'برانڈ اور ایکسنٹ رنگ',
-    actionColours: 'ایکشن بٹن کے رنگ',
-    languages: 'زبانیں',
-    themes: 'تھیمز',
+    title: 'جائزہ',
+    subtitle: 'آپ کے مینو کے اصل اعداد۔ سیلز اور آرڈرز POS والے مرحلے میں آئیں گے۔',
+    categories: 'کیٹیگریز',
+    products: 'پروڈکٹس',
+    available: 'ابھی دستیاب',
+    featured: 'نمایاں',
+    role: 'آپ کا کردار',
     runtime: 'چل رہا ہے',
     browser: 'ویب براؤزر',
     desktop: 'ونڈوز ڈیسک ٹاپ ایپ',
@@ -58,22 +62,32 @@ const messages: Messages<Key> = {
     development: 'ڈیولپمنٹ',
     production: 'پروڈکشن',
     phaseNote:
-      'پہلے مرحلے میں مشترکہ ڈیزائن سسٹم، تھیمز، انگریزی/اردو (دائیں سے بائیں) اور ویب، ڈیسک ٹاپ اور اینڈرائیڈ شیل شامل ہیں۔',
+      'دوسرے مرحلے میں اکاؤنٹس، ریسٹورنٹ، ٹیم کے کردار اور مینو مینجمنٹ محفوظ ڈیٹا بیس پر شامل ہوئے۔',
   },
 };
-
-const colourCount =
-  Object.keys(tokens.color.brand).length + Object.keys(tokens.color.accent).length;
 
 export function OverviewPage() {
   const t = useMessages(messages);
   const runtime = useDesktopRuntime();
+  const errorText = useErrorText();
+  const { membership } = useRestaurant();
+  const menu = useMenuStats(membership.restaurant.id);
 
   const stats = [
-    { label: t.brandColours, value: colourCount, icon: Paintbrush, tint: 'text-brand-pink' },
-    { label: t.actionColours, value: actionNames.length, icon: Tag, tint: 'text-brand-blue' },
-    { label: t.languages, value: locales.length, icon: Languages, tint: 'text-accent-teal' },
-    { label: t.themes, value: 2, icon: SunMoon, tint: 'text-accent-orange' },
+    {
+      label: t.categories,
+      value: menu.data?.categories,
+      icon: FolderTree,
+      tint: 'text-brand-blue',
+    },
+    { label: t.products, value: menu.data?.products, icon: Soup, tint: 'text-brand-pink' },
+    {
+      label: t.available,
+      value: menu.data?.available,
+      icon: CheckCircle2,
+      tint: 'text-accent-green',
+    },
+    { label: t.featured, value: menu.data?.featured, icon: Star, tint: 'text-accent-orange' },
   ];
 
   const runtimeLabel =
@@ -88,9 +102,16 @@ export function OverviewPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-        <span className="dv-gradient-text">{t.title}</span>
+        <span className="dv-brand-text">{membership.restaurant.name}</span>
       </h1>
-      <p className="mt-2 max-w-2xl text-ink-muted">{t.subtitle}</p>
+      <p className="mt-2 max-w-2xl text-ink-muted">
+        {t.title} · {t.subtitle}
+      </p>
+      {menu.isError ? (
+        <p role="alert" className="mt-3 text-sm font-medium text-action-delete">
+          {errorText(menu.error)}
+        </p>
+      ) : null}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tint }, index) => (
@@ -103,7 +124,11 @@ export function OverviewPage() {
             <GlassCard className="transition-transform duration-200 hover:-translate-y-1">
               <Icon className={`size-6 ${tint}`} aria-hidden />
               <p className="mt-4 text-4xl font-extrabold">
-                <AnimatedNumber value={value} />
+                {value === undefined ? (
+                  <Skeleton className="h-10 w-16" />
+                ) : (
+                  <AnimatedNumber value={value} />
+                )}
               </p>
               <p className="mt-1 text-sm text-ink-muted">{label}</p>
             </GlassCard>
@@ -129,6 +154,10 @@ export function OverviewPage() {
 
         <GlassCard>
           <dl className="space-y-4">
+            <div>
+              <dt className="text-sm text-ink-muted">{t.role}</dt>
+              <dd className="text-xl font-bold capitalize">{membership.roleKey}</dd>
+            </div>
             <div>
               <dt className="text-sm text-ink-muted">{t.version}</dt>
               <dd className="text-xl font-bold tabular-nums">{__APP_VERSION__}</dd>

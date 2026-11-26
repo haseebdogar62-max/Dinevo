@@ -44,14 +44,6 @@ abstract final class AppTheme {
     );
   }
 
-  /// Brand gradient used for hero areas.
-  static const brandGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      DinevoTokens.brandViolet,
-      DinevoTokens.brandPink,
-      DinevoTokens.brandBlue,
-    ],
-  );
+  /// Solid brand colour used for hero areas (Dinevo uses no gradients).
+  static const brandSurface = DinevoTokens.brandViolet;
 }

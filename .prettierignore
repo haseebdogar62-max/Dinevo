@@ -5,3 +5,4 @@ pnpm-lock.yaml
 apps/customer-android/**
 apps/admin-desktop/src-tauri/**
 packages/design-tokens/src/generated/**
+packages/backend-client/src/database.types.ts

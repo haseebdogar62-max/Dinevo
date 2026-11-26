@@ -1,0 +1,16 @@
+{
+  "name": "@dinevo/backend-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "zod": "^4.1.0"
+  }
+}

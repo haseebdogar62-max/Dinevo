@@ -50,6 +50,7 @@
   --dv-ink-muted: #475569;
   --dv-line: rgb(15 23 42 / 0.1);
   --dv-glow: rgb(108 76 241 / 0.28);
+  --dv-brand-text: #6C4CF1;
   --dv-duration-fast: 120ms;
   --dv-duration-base: 200ms;
   --dv-duration-slow: 320ms;
@@ -64,4 +65,5 @@
   --dv-ink-muted: #94a3b8;
   --dv-line: rgb(248 250 252 / 0.12);
   --dv-glow: rgb(139 92 246 / 0.4);
+  --dv-brand-text: #8B5CF6;
 }

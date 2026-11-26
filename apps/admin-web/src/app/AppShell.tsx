@@ -1,24 +1,32 @@
 import { AnimatePresence, motion } from 'motion/react';
 import {
   LayoutDashboard,
+  LogOut,
   Palette,
+  Soup,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
   Button,
   LocaleControl,
+  Select,
   ThemeControl,
   cn,
   useMessages,
   useOnlineStatus,
   usePreferences,
 } from '@dinevo/ui';
+import { useBackend } from '../lib/backend';
+import { useActiveRestaurant } from '../features/restaurants/activeRestaurant';
+import { useRestaurant } from '../features/restaurants/RestaurantContext';
 import { shellMessages } from './messages';
+
+const ADD_RESTAURANT = '__add__';
 
 export function AppShell() {
   const t = useMessages(shellMessages);
@@ -26,9 +34,14 @@ export function AppShell() {
   const toggleSidebar = usePreferences((state) => state.toggleSidebar);
   const online = useOnlineStatus();
   const location = useLocation();
+  const navigate = useNavigate();
+  const supabase = useBackend();
+  const { membership, memberships } = useRestaurant();
+  const setRestaurantId = useActiveRestaurant((s) => s.setRestaurantId);
 
   const links = [
     { to: '/', label: t.overview, icon: LayoutDashboard },
+    { to: '/menu', label: t.menu, icon: Soup },
     { to: '/design-system', label: t.designSystem, icon: Palette },
     { to: '/settings', label: t.settings, icon: Settings },
   ];
@@ -45,7 +58,7 @@ export function AppShell() {
           <img src="/favicon.svg" alt="" className="size-9 shrink-0 rounded-md" />
           <span
             className={cn(
-              'dv-gradient-text text-xl font-extrabold tracking-tight max-md:hidden',
+              'dv-brand-text text-xl font-extrabold tracking-tight max-md:hidden',
               collapsed && 'hidden',
             )}
           >
@@ -65,7 +78,7 @@ export function AppShell() {
                   'flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-200',
                   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-violet',
                   isActive
-                    ? 'bg-linear-to-r from-brand-violet to-brand-purple text-white shadow-[0_8px_24px_-12px_var(--color-brand-violet)]'
+                    ? 'bg-brand-violet text-white shadow-[0_8px_24px_-12px_var(--color-brand-violet)]'
                     : 'text-ink-muted hover:bg-ink/8 hover:text-ink',
                 )
               }
@@ -109,9 +122,39 @@ export function AppShell() {
             )}
             {online ? t.online : t.offline}
           </span>
+          <Select
+            aria-label={t.restaurant}
+            className="w-56"
+            value={membership.restaurant.id}
+            onValueChange={(value) => {
+              if (value === ADD_RESTAURANT) void navigate('/onboarding');
+              else setRestaurantId(value);
+            }}
+            options={[
+              ...memberships.map((m) => ({ value: m.restaurant.id, label: m.restaurant.name })),
+              { value: ADD_RESTAURANT, label: t.addRestaurant },
+            ]}
+          />
           <LocaleControl />
           <ThemeControl compact />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t.signOut}
+            title={t.signOut}
+            onClick={() => void supabase.auth.signOut()}
+          >
+            <LogOut className="size-5 rtl:-scale-x-100" aria-hidden />
+          </Button>
         </header>
+        {membership.restaurant.status === 'suspended' ? (
+          <p
+            role="alert"
+            className="mx-4 mb-2 rounded-md bg-action-delete px-4 py-2.5 text-sm font-semibold text-on-action-delete md:mx-8"
+          >
+            {t.suspended}
+          </p>
+        ) : null}
 
         <main className="flex-1 px-4 pb-10 md:px-8">
           <AnimatePresence mode="wait" initial={false}>

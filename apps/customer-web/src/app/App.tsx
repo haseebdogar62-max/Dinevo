@@ -85,9 +85,7 @@ function HomePage() {
       </a>
       <header className="flex flex-wrap items-center gap-3 py-4">
         <img src="/favicon.svg" alt="" className="size-10 rounded-md" />
-        <span className="dv-gradient-text me-auto text-2xl font-extrabold tracking-tight">
-          Dinevo
-        </span>
+        <span className="dv-brand-text me-auto text-2xl font-extrabold tracking-tight">Dinevo</span>
         <LocaleControl />
         <ThemeControl compact />
       </header>
@@ -114,7 +112,7 @@ function HomePage() {
             {online ? t.online : t.offline}
           </span>
           <h1 className="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight md:text-6xl">
-            <span className="dv-gradient-text">{t.tagline}</span>
+            <span className="dv-brand-text">{t.tagline}</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-ink-muted">{t.intro}</p>
         </motion.section>

@@ -21,11 +21,7 @@
   }
   body {
     min-height: 100dvh;
-    background:
-      radial-gradient(60rem 40rem at 0% 0%, rgb(108 76 241 / 0.18), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 0%, rgb(236 72 153 / 0.14), transparent 60%),
-      radial-gradient(50rem 40rem at 50% 100%, rgb(37 99 235 / 0.14), transparent 60%), var(--dv-bg);
-    background-attachment: fixed;
+    background: var(--dv-bg);
   }
 }
 
@@ -36,15 +32,8 @@
   box-shadow: 0 12px 40px -24px var(--dv-glow);
 }
 
-@utility dv-gradient-text {
-  background: linear-gradient(
-    90deg,
-    var(--color-brand-violet),
-    var(--color-brand-pink),
-    var(--color-brand-blue)
-  );
-  background-clip: text;
-  color: transparent;
+@utility dv-brand-text {
+  color: var(--dv-brand-text);
 }
 
 /* Reduced motion: either chosen in Settings, or the device asks for it and "Full" is not forced. */
@@ -67,9 +56,14 @@
   }
 }
 
-/* Nastaliq glyphs reach outside the inline box; give the gradient room so it is not clipped. */
-html[lang='ur'] .dv-gradient-text {
-  display: inline-block;
-  padding: 0.45em 0.15em;
-  margin-block: -0.45em;
+@keyframes dv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dv-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
 }

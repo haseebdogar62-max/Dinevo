@@ -2,6 +2,11 @@ import type { Messages } from '@dinevo/ui';
 
 type Key =
   | 'overview'
+  | 'menu'
+  | 'signOut'
+  | 'restaurant'
+  | 'addRestaurant'
+  | 'suspended'
   | 'designSystem'
   | 'settings'
   | 'collapse'
@@ -15,6 +20,12 @@ type Key =
 export const shellMessages: Messages<Key> = {
   en: {
     overview: 'Overview',
+    menu: 'Menu',
+    signOut: 'Sign out',
+    restaurant: 'Restaurant',
+    addRestaurant: '+ Add another restaurant',
+    suspended:
+      'This restaurant is suspended, so everything is read-only. Please contact Dinevo support.',
     designSystem: 'Design system',
     settings: 'Settings',
     collapse: 'Collapse sidebar',
@@ -27,6 +38,12 @@ export const shellMessages: Messages<Key> = {
   },
   ur: {
     overview: 'جائزہ',
+    menu: 'مینو',
+    signOut: 'سائن آؤٹ',
+    restaurant: 'ریسٹورنٹ',
+    addRestaurant: '+ ایک اور ریسٹورنٹ شامل کریں',
+    suspended:
+      'یہ ریسٹورنٹ معطل ہے، اس لیے سب کچھ صرف دیکھنے کے لیے ہے۔ Dinevo سپورٹ سے رابطہ کریں۔',
     designSystem: 'ڈیزائن سسٹم',
     settings: 'ترتیبات',
     collapse: 'سائیڈبار چھوٹا کریں',
