@@ -325,7 +325,6 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: CafeSpace.x24),
             if (err != null) ...[InlineNotice(message: s.errorFor(err)), const SizedBox(height: CafeSpace.x16)],
             CafeTextField(
-              key: const ValueKey('login-email'),
               label: s.t('field.email'),
               controller: _email,
               error: _emailError,
@@ -336,7 +335,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: CafeSpace.x16),
             CafeTextField(
-              key: const ValueKey('login-password'),
               label: s.t('field.password'),
               controller: _password,
               error: _passwordError,
@@ -416,7 +414,6 @@ class _MfaScreenState extends State<MfaScreen> {
             if (err != null) ...[InlineNotice(message: s.errorFor(err)), const SizedBox(height: CafeSpace.x16)],
             if (_useBackup) ...[
               CafeTextField(
-                key: const ValueKey('mfa-backup-code'),
                 label: s.t('field.backup_code'),
                 controller: _backup,
                 error: _backupError,
@@ -530,12 +527,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         FadeSlideIn(child: Text(s.t('register.title'), style: theme.textTheme.headlineMedium)),
         const SizedBox(height: CafeSpace.x24),
         if (_error != null) ...[InlineNotice(message: s.errorFor(_error!)), const SizedBox(height: CafeSpace.x16)],
-        CafeTextField(key: const ValueKey('register-name'), label: s.t('field.name'), controller: _name, error: _nameError, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.name], enabled: !_busy),
+        CafeTextField(label: s.t('field.name'), controller: _name, error: _nameError, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.name], enabled: !_busy),
         const SizedBox(height: CafeSpace.x16),
-        CafeTextField(key: const ValueKey('register-email'), label: s.t('field.email'), controller: _email, error: _emailError, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.email], enabled: !_busy),
+        CafeTextField(label: s.t('field.email'), controller: _email, error: _emailError, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.email], enabled: !_busy),
         const SizedBox(height: CafeSpace.x16),
         CafeTextField(
-          key: const ValueKey('register-password'),
           label: s.t('field.password'),
           controller: _password,
           error: _passwordError,
