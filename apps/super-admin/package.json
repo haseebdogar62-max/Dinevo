@@ -17,19 +17,19 @@
     "@cafeos/shared-types": "workspace:*",
     "@cafeos/validation": "workspace:*",
     "@cafeos/web-core": "workspace:*",
-    "lucide-react": "1.66.0",
-    "next": "16.4.3",
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7",
     "@cafeos/business-rules": "workspace:*"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }
 }
